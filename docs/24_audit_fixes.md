@@ -1,0 +1,221 @@
+# Audit fixes (external audit of 29 Nov 2026)
+
+**Status.** Fixes for the audit's findings M3 (redispatch units), H1 (bootstrap seed noise), H2
+(ε percentile), H3 (cohort shares), H4 (direct estimator), M6 (RQ1 label) and L4 (ERA5 windows).
+Finding C1 (H's bias gradient by price band) is not addressed here.
+
+**What is not changed.** No pre-registered threshold, grid, percentile, seed or artifact. The
+pre-registered runs in `artifacts/exp3_german_application/` stay as they are and are the old
+column of every table below; every new number is in `artifacts/audit_fixes/`. The verdicts in
+`docs/06b_policy_use_and_data_requirement.md` are not restated. No tuning: every setting below is
+either the pre-registered one or was fixed by the audit request before any result was seen.
+UTC throughout; no shuffling (day and week blocks keep time order within a block).
+
+**Reproduce.** `python -m src.experiments.audit_fixes <part>` for the parts `redispatch`,
+`seeds --grid coarse`, `seeds --grid fine`, `summarise-seeds`, `eps-sensitivity`,
+`daily-shares`, `direct` and `rq1`; `python -m src.method.cohort_shares_daily` for the daily
+shares. Every block below is generated from those artifacts (`src/experiments/audit_fixes_report.py`)
+and checked by `tests/test_reported_numbers.py`.
+
+## 1. Redispatch units (audit M3)
+
+`projection_and_redispatch.measure_mw`: a measure that fails the unit check is spread at its
+stated energy divided by its actual duration; the old spread (stated mean MW over the whole span)
+stays available as `spread="stated_mean"`. Test with a hand-computed measure:
+`tests/test_audit_redispatch_units.py`.
+
+<!-- generated:audit_redispatch -->
+- Measures failing the unit check: 1,322 of 7,067 renewable reduction measures (`artifacts/available_power_estimate/redispatch_checks.csv`). They are now spread at stated MWh / actual duration; passing measures keep their stated mean MW.
+
+| three-area R energy, GWh | old: stated mean MW | new: energy / duration | change |
+|---|---|---|---|
+| every measure the reader parses (the audit's total) | 3,208.9 | 2,882.9 | -10.2% |
+| Experiment 3 window (Berlin dates) | 1,253.8 | 1,156.3 | -7.8% |
+
+| mask | quarter-hours, old → new | negative-price quarter-hours, old → new | event days, old → new |
+|---|---|---|---|
+| M0 | 26,141 → 26,174 | 746 → 746 | 51 → 51 |
+| M1 | 26,979 → 27,210 | 947 → 980 | 57 → 57 |
+
+| reading | mask | interval at B = 0, old → new | holds at B = 0 | breakdown B | sensitive (docs/11 rule) |
+|---|---|---|---|---|---|
+| λ₁ informative (width < 0.25) | M0 | [0.3204, 0.5494] → [0.3204, 0.5494] | yes → yes | 0.02 → 0.02 | yes → yes |
+| λ₂ ≥ 0.50 | M0 | [0.4920, 0.9090] → [0.4920, 0.9090] | no → no | 0.00 → 0.00 | yes → yes |
+| λ₃ ≤ 0.75 | M0 | [0.0000, 0.5839] → [0.0000, 0.5839] | yes → yes | > 0.15 → > 0.15 | no → no |
+| λ₆ ≤ 0.50 | M0 | [-1.0000, 0.5508] → [-1.0000, 0.5508] | no → no | 0.00 → 0.00 | yes → yes |
+| λ₁ informative (width < 0.25) | M1 | [0.3453, 0.5489] → [0.3444, 0.5494] | yes → yes | 0.05 → 0.05 | yes → yes |
+| λ₂ ≥ 0.50 | M1 | [0.5490, 0.9074] → [0.5503, 0.9094] | yes → yes | 0.11 → 0.11 | yes → yes |
+| λ₃ ≤ 0.75 | M1 | [0.0000, 0.5976] → [0.0000, 0.5999] | yes → yes | > 0.15 → > 0.15 | no → no |
+| λ₆ ≤ 0.50 | M1 | [-0.9979, 0.5620] → [-0.9837, 0.5608] | no → no | 0.00 → 0.00 | yes → yes |
+
+- Verdicts, breakdowns and sensitivity labels under M0 and M1: unchanged.
+<!-- /generated -->
+
+Artifacts built from R before this fix used the old spread and are not regenerated: Q0b's gap
+shares, the redispatch share of H quoted in `docs/07_limitations_and_future_work.md`, the
+`G + R` row of `artifacts/available_power_estimate/h_anchor_by_series.csv`, and docs/11b's
+masked cells. Two callers are pinned to `spread="stated_mean"` so their committed artifacts still
+reproduce: Experiment 4's data loader (`src/method/learned_potential/data.py`; its clean set uses
+only R > 0, which the fix changes only where a measure states zero energy) and figure 01
+(`src/figures.py`). Regenerating those artifacts under the fix is a follow-up.
+
+## 2. Bootstrap seed noise (audit H1)
+
+The pre-registered bootstrap is kept: day blocks, 5,000 draws, the 95th percentile. It is run
+over several seeds (`bounds.MC_SEEDS`), each bound and breakdown is reported as the median over
+seeds with its range, and the Monte Carlo standard error of that median is reported
+(`bounds.mc_summary`; tested in `tests/test_audit_seed_noise.py`). Seed 42's cells equal the
+pre-registered cells bit for bit (tested). A breakdown is **stable** only if every seed gives the
+same grid step; otherwise it is labelled **seed-unstable**.
+
+<!-- generated:audit_seeds_mc -->
+- Seeds: 20 (the pre-registered 42 and 1 to 19), each with the pre-registered 5,000 day-block draws and the 95th percentile. Rows summarised: 412 (functional × side × B on both grids, and ε).
+- Largest MC SE of a reported median: 0.0019 (λ₆ upper bound, B = 0.0025, fine grid); below the 0.002 target for 412 of 412 rows.
+- Largest single-seed MC sd: 0.0069 (λ₆ upper bound): the Monte Carlo error of a one-seed result such as the pre-registered run.
+<!-- /generated -->
+
+<!-- generated:audit_seeds_b0 -->
+| quantity, B = 0 | seed 42 (pre-registered) | median over seeds | min–max over seeds (lower / upper) | MC SE of the median (lower / upper) | single-seed MC sd (lower / upper) |
+|---|---|---|---|---|---|
+| λ₁ | [0.300, 0.508] | [0.300, 0.508] | [0.299, 0.303] / [0.504, 0.509] | 0.0003 / 0.0003 | 0.0009 / 0.0011 |
+| λ₂ | [0.525, 0.860] | [0.526, 0.859] | [0.524, 0.531] / [0.854, 0.862] | 0.0005 / 0.0005 | 0.0018 / 0.0019 |
+| λ₃ | [0.000, 0.579] | [0.000, 0.578] | [0.000, 0.000] / [0.567, 0.582] | 0.0000 / 0.0010 | 0.0000 / 0.0037 |
+| λ₄ | [0.002, 0.996] | [0.002, 0.996] | [0.000, 0.010] / [0.989, 0.998] | 0.0007 / 0.0006 | 0.0024 / 0.0022 |
+| λ₆ | [-0.967, 0.398] | [-0.966, 0.396] | [-0.969, -0.956] / [0.375, 0.404] | 0.0009 / 0.0019 | 0.0031 / 0.0069 |
+| ε | 0.1126 | 0.1125 | [0.1119, 0.1128] | 0.00006 | 0.00022 |
+<!-- /generated -->
+
+<!-- generated:audit_seeds_breakdowns -->
+| reading | grid | breakdown, seed 42 | breakdown, median over seeds | range over seeds | distinct values | label | seeds in which it holds at the B the H anchor's bias needs |
+|---|---|---|---|---|---|---|---|
+| λ₁ informative (width < 0.25) | pre-registered 0.01 | 0.04 | 0.04 | 0.04 to 0.05 | 0.04, 0.05 | seed-unstable | 1 of 20 at B = 0.0400 |
+| λ₂ ≥ 0.50 | pre-registered 0.01 | 0.06 | 0.06 | 0.05 to 0.07 | 0.05, 0.06, 0.07 | seed-unstable | 20 of 20 at B = 0.0400 |
+| λ₃ ≤ 0.75 | pre-registered 0.01 | > 0.15 | > 0.15 | > 0.15 to > 0.15 | > 0.15 | stable | 20 of 20 at B = 0.0400 |
+| λ₆ ≤ 0.50 | pre-registered 0.01 | 0.04 | 0.04 | 0.04 to 0.05 | 0.04, 0.05 | seed-unstable | 3 of 20 at B = 0.0400 |
+| λ₁ informative (width < 0.25) | post-hoc 0.0025 (docs/10) | 0.0375 | 0.0375 | 0.0350 to 0.0425 | 0.0350, 0.0375, 0.0400, 0.0425 | seed-unstable | 17 of 20 at B = 0.0350 |
+| λ₂ ≥ 0.50 | post-hoc 0.0025 (docs/10) | 0.0525 | 0.0550 | 0.0500 to > 0.06 | 0.0500, 0.0525, 0.0550, 0.0575, 0.0600, > 0.06 | seed-unstable | 20 of 20 at B = 0.0350 |
+| λ₃ ≤ 0.75 | post-hoc 0.0025 (docs/10) | > 0.06 | > 0.06 | > 0.06 to > 0.06 | > 0.06 | stable | 20 of 20 at B = 0.0350 |
+| λ₆ ≤ 0.50 | post-hoc 0.0025 (docs/10) | 0.0375 | 0.0375 | 0.0350 to 0.0450 | 0.0350, 0.0375, 0.0400, 0.0425, 0.0450 | seed-unstable | 19 of 20 at B = 0.0350 |
+<!-- /generated -->
+
+Reading: the pre-registered breakdowns of λ₁, λ₂ and λ₆ are the median over seeds, but none of
+the three is stable; each moves by at least one grid step between seeds. docs/10's statement that
+λ₁ and λ₆ hold at the H anchor's bias depends on the seed (last column). λ₃'s reading is stable
+on both grids.
+
+## 3. ε percentile and block (audit H2): sensitivity only
+
+The pre-registered percentile is unchanged. This table reruns V2 with ε at two higher
+percentiles and with ISO-week blocks instead of days. To keep the table free of seed noise, ε at
+each b is the median over the same seeds of that percentile (`eps_sensitivity_eps_values.csv`
+has the range). It is a sensitivity result and changes no verdict.
+
+<!-- generated:audit_eps_table -->
+| reading | bootstrap block | percentile | ε at b = 0 (median over seeds) | interval at B = 0 | holds at B = 0 | breakdown B (0.01 grid) |
+|---|---|---|---|---|---|---|
+| λ₁ informative (width < 0.25) | day (97 blocks) | 95 (pre-registered) | 0.1125 | [0.300, 0.508] | yes | 0.04 |
+| λ₁ informative (width < 0.25) | day (97 blocks) | 97.5 | 0.1145 | [0.292, 0.517] | yes | 0.03 |
+| λ₁ informative (width < 0.25) | day (97 blocks) | 99 | 0.1169 | [0.284, 0.528] | yes | 0.01 |
+| λ₁ informative (width < 0.25) | week (35 blocks) | 95 | 0.1146 | [0.292, 0.518] | yes | 0.03 |
+| λ₁ informative (width < 0.25) | week (35 blocks) | 97.5 | 0.1170 | [0.284, 0.529] | yes | 0.01 |
+| λ₁ informative (width < 0.25) | week (35 blocks) | 99 | 0.1199 | [0.275, 0.541] | no | 0.00 |
+| λ₂ ≥ 0.50 | day (97 blocks) | 95 (pre-registered) | 0.1125 | [0.526, 0.859] | yes | 0.06 |
+| λ₂ ≥ 0.50 | day (97 blocks) | 97.5 | 0.1145 | [0.511, 0.876] | yes | 0.03 |
+| λ₂ ≥ 0.50 | day (97 blocks) | 99 | 0.1169 | [0.494, 0.894] | no | 0.00 |
+| λ₂ ≥ 0.50 | week (35 blocks) | 95 | 0.1146 | [0.510, 0.876] | yes | 0.03 |
+| λ₂ ≥ 0.50 | week (35 blocks) | 97.5 | 0.1170 | [0.493, 0.895] | no | 0.00 |
+| λ₂ ≥ 0.50 | week (35 blocks) | 99 | 0.1199 | [0.476, 0.916] | no | 0.00 |
+| λ₃ ≤ 0.75 | day (97 blocks) | 95 (pre-registered) | 0.1125 | [0.000, 0.578] | yes | > 0.15 |
+| λ₃ ≤ 0.75 | day (97 blocks) | 97.5 | 0.1145 | [0.000, 0.609] | yes | > 0.15 |
+| λ₃ ≤ 0.75 | day (97 blocks) | 99 | 0.1169 | [0.000, 0.643] | yes | > 0.15 |
+| λ₃ ≤ 0.75 | week (35 blocks) | 95 | 0.1146 | [0.000, 0.610] | yes | > 0.15 |
+| λ₃ ≤ 0.75 | week (35 blocks) | 97.5 | 0.1170 | [0.000, 0.645] | yes | > 0.15 |
+| λ₃ ≤ 0.75 | week (35 blocks) | 99 | 0.1199 | [0.000, 0.681] | yes | 0.12 |
+| λ₆ ≤ 0.50 | day (97 blocks) | 95 (pre-registered) | 0.1125 | [-0.966, 0.396] | yes | 0.04 |
+| λ₆ ≤ 0.50 | day (97 blocks) | 97.5 | 0.1145 | [-0.991, 0.454] | yes | 0.02 |
+| λ₆ ≤ 0.50 | day (97 blocks) | 99 | 0.1169 | [-1.000, 0.512] | no | 0.00 |
+| λ₆ ≤ 0.50 | week (35 blocks) | 95 | 0.1146 | [-0.992, 0.456] | yes | 0.02 |
+| λ₆ ≤ 0.50 | week (35 blocks) | 97.5 | 0.1170 | [-1.000, 0.515] | no | 0.00 |
+| λ₆ ≤ 0.50 | week (35 blocks) | 99 | 0.1199 | [-1.000, 0.574] | no | 0.00 |
+<!-- /generated -->
+
+## 4. Day-varying cohort shares (audit H3)
+
+`src/method/cohort_shares_daily.py`: a unit is present on a Berlin day if it was commissioned on
+or before it and not decommissioned by it, including units decommissioned since; its cohort is
+`cohort_of(..., as_of=day)`, so support expiry moves units between cohorts on the right date.
+Experiment 3's design then weights each quarter-hour by that day's shares, and λ₄ normalises by
+that day's group share (`real_panel.load_panel(..., shares="daily")`; the default stays the
+pre-registered snapshot). Tests: `tests/test_audit_daily_shares.py`, including the post-Feb-2025
+share on two dates against a direct unit-by-unit count, and the snapshot day reproducing the
+static shares.
+
+<!-- generated:audit_shares_values -->
+| day | post-Feb-2025 cohort, share of three-area capacity | out-of-support cohort, share |
+|---|---|---|
+| 2025-10-01 | 3.9% | 18.6% |
+| 2025-12-31 | 6.4% | 18.0% |
+| 2026-01-01 | 6.4% | 20.8% |
+| 2026-04-01 | 8.0% | 20.2% |
+| 2026-09-30 | 11.9% | 19.0% |
+| static snapshot (2026-10-31), the pre-registered run | 12.5% | 18.9% |
+
+- Decommissioned units (status 38) now counted while they operated: 3,168 units, 3,753.1 MW nationally, of which 707 were decommissioned on or after 2025-10-01. Their control area is the federal-state proxy for 2,894 units (3,385.0 MW).
+- Temporarily shut down units (status 37, no date), left out as in the snapshot: 87 units, 44.7 MW.
+- The 2005 vintage leaves support on 2026-01-01: three-area out-of-support capacity rises by 1,119.6 MW overnight. In the static run it was out of support for the whole window.
+<!-- /generated -->
+
+Experiment 3 at B = 0, old (static) against new (daily):
+
+<!-- generated:audit_shares_b0 -->
+| functional, B = 0 | old: static shares, seed 42 | new: daily shares, seed 42 | old, median over seeds | new, median over seeds | new, min–max over seeds (lower / upper) |
+|---|---|---|---|---|---|
+| λ₁ | [0.300, 0.508] | [0.303, 0.507] | [0.300, 0.508] | [0.304, 0.506] | [0.302, 0.306] / [0.504, 0.508] |
+| λ₂ | [0.525, 0.860] | [0.529, 0.854] | [0.526, 0.859] | [0.530, 0.853] | [0.527, 0.534] / [0.849, 0.857] |
+| λ₃ | [0.000, 0.579] | [0.000, 0.527] | [0.000, 0.578] | [0.000, 0.525] | [0.000, 0.000] / [0.518, 0.531] |
+| λ₄ | [0.002, 0.996] | [0.074, 1.000] | [0.002, 0.996] | [0.078, 1.000] | [0.068, 0.089] / [1.000, 1.000] |
+| λ₆ | [-0.967, 0.398] | [-1.000, 0.272] | [-0.966, 0.396] | [-1.000, 0.267] | [-1.000, -1.000] / [0.251, 0.281] |
+<!-- /generated -->
+
+The bias-robust grid and breakdowns were not rerun with daily shares; the B = 0 sets are what this
+section reports.
+
+## 5. Direct estimator (audit H4)
+
+For the band means λ₁ and λ₂: the plain mean of ĉ = 1 − G/H over the band's quarter-hours (the
+same quarter-hours the functional averages over), with a day-block bootstrap 95% CI (5,000 draws,
+seed 42), and its CI hull over the same bias grid the identified set uses. It needs no exposure
+model but takes H as unbiased inside the band, and it is not an identified set. It is now a column
+in the generated results tables of `docs/06_exp3_german_application.md`,
+`docs/10_posthoc_breakdown_grid.md` and `docs/11b_redispatch_sensitivity_results.md`. It is
+reported although it is much tighter.
+
+<!-- generated:audit_direct -->
+| functional | quarter-hours / event days | identified set, B = 0 | direct: band mean of ĉ [day-block 95% CI] | width: set / direct CI | pre-registered breakdown B | identified set at that B | direct CI hull over b in [−B, B] |
+|---|---|---|---|---|---|---|---|
+| λ₁ | 301 / 38 | [0.300, 0.508] | 0.408 [0.370, 0.444] | 0.208 / 0.074 | 0.04 | [0.272, 0.527] | [0.345, 0.466] |
+| λ₂ | 149 / 12 | [0.525, 0.860] | 0.687 [0.635, 0.731] | 0.335 / 0.095 | 0.06 | [0.496, 0.867] | [0.613, 0.746] |
+<!-- /generated -->
+
+## 6. RQ1 label (audit M6)
+
+The archived RQ1 kill-test bias is onshore + offshore. Every place that quotes it now says so and
+gives the onshore-only figure beside it (`tests/test_audit_rq1_label.py`).
+
+<!-- generated:audit_rq1 -->
+| scope (DE, 2025-10-01 to 2026-10-28, price < 0) | quarter-hours / event days | mean G − F, MW | mean F, MW | relative bias [day-block 95% CI] |
+|---|---|---|---|---|
+| onshore + offshore | 2,059 / 99 | -1,684.4 | 18,579.6 | -9.1% [-13.2, -4.8] |
+| onshore only | 2,059 / 99 | -1,619.5 | 15,901.2 | -10.2% [-13.9, -6.4] |
+<!-- /generated -->
+
+## 7. ERA5 download windows (audit L4)
+
+See `docs/25_era5_download_windows_note.md`. The untracked scripts are kept and not committed.
+
+## 8. Tests
+
+The two bit-for-bit tests the audit saw fail on Linux by one ulp pass unchanged on this machine and
+were not loosened. New tests: `tests/test_audit_redispatch_units.py`,
+`tests/test_audit_seed_noise.py`, `tests/test_audit_daily_shares.py`,
+`tests/test_audit_direct_estimator.py`, `tests/test_audit_rq1_label.py`.

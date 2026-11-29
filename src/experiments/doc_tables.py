@@ -351,7 +351,16 @@ TABLES = {"available_power_anchors": available_power_anchors,
           "hirth_exposure_line": lambda: _ha().exposure_line(),
           "hirth_product": lambda: _ha().product_table(),
           "hirth_product_note": lambda: _ha().product_note(),
-          "hirth_masked_days": lambda: _ha().masked_days_note()}
+          "hirth_masked_days": lambda: _ha().masked_days_note(),
+          **{k: (lambda k=k: _af().TABLES[k]()) for k in (
+              "audit_redispatch", "audit_seeds_mc", "audit_seeds_b0", "audit_seeds_breakdowns",
+              "audit_eps_table", "audit_shares_values", "audit_shares_b0", "audit_direct",
+              "audit_rq1")}}
+
+
+def _af():
+    from src.experiments import audit_fixes_report
+    return audit_fixes_report
 
 
 def _lp():
