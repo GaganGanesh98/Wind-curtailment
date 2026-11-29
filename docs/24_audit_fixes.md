@@ -211,7 +211,7 @@ gives the onshore-only figure beside it (`tests/test_audit_rq1_label.py`).
 
 ## 7. ERA5 download windows (audit L4)
 
-See `docs/25_era5_download_windows_note.md`. The untracked scripts are kept and not committed.
+See `docs/27_era5_download_windows_note.md`. The untracked scripts are kept and not committed.
 
 ## 8. Tests
 
