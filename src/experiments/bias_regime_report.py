@@ -205,9 +205,43 @@ def exp4_naive() -> str:
                 "σ: N1 (appendix)", "σ: F"], rows)
 
 
+def idaep_split() -> str:
+    from src.experiments import bias_regime_idaep_split as sp
+    t = pl.read_csv(sp.OUT, infer_schema_length=None)
+    rows = [[r["group"], r["cell"], f"{r['n_qh']:,} / {r['n_days']}",
+             f"{_f(r['gap'])} {_iv(r['gap_lo'], r['gap_hi'])}", _f(r["energy_gap"])]
+            for r in t.iter_rows(named=True)]
+    get = lambda g, c: t.filter((pl.col("group") == g) & (pl.col("cell") == c)).row(0, named=True)
+    res = get("[0, 5], no redispatch", "ID AEP >= 0")
+    neg = get("[0, 5], no redispatch", "ID AEP < 0")
+    anc = get("p > 20 anchor, no redispatch", "ID AEP < 0")
+    ancp = get("p > 20 anchor, no redispatch", "ID AEP >= 0")
+    caveats = [
+        "",
+        f"- In the deciding rows, the gap is {_f(neg['gap'])} where ID AEP < 0 and {_f(res['gap'])} "
+        f"{_iv(res['gap_lo'], res['gap_hi'])} where ID AEP ≥ 0, so a residual gap of {_f(res['gap'])} "
+        f"remains where the intraday price was not negative, "
+        f"{res['gap'] / get('p > 20 anchor, no redispatch', 'all')['gap']:.1f} times the anchor's: the "
+        f"intraday price does not explain the whole low-price gap.",
+        f"- {anc['n_qh']:,} anchor rows (price > 20, no redispatch; {anc['n_days']} days) have a "
+        f"negative ID AEP, with a gap of {_f(anc['gap'])}; without them the anchor is "
+        f"{_f(ancp['gap'])}. So intraday-negative rows also sit inside the anchor, and the "
+        f"anchor is not free of the behaviour reading B describes.",
+        "- ID AEP is not a market-wide intraday price: it is the volume-weighted price of the last "
+        "trades of the quarter-hour product up to 500 MW (topped up from the hour product), "
+        "published the day after delivery. It marks a negative intraday market; it does not show "
+        "that the plants concerned traded or responded there.",
+        "- The split by H / max H is a crude wind-level proxy; the high-wind cells have few days, "
+        "and the gap in the anchor rises with wind level on its own.",
+        "- Written after the decision of section 3; it changes no branch and no verdict.",
+    ]
+    return _md(["rows", "cell", "QH / days", "gap −mean log(G/H) [day-block 95% CI]",
+                "1 − ΣG/ΣH"], rows) + "\n" + "\n".join(caveats)
+
+
 TABLES = {"br_bands_agg": bands_table, "br_bands_areas": bands_areas, "br_intraday": intraday,
           "br_decision": decision, "br_readings": readings, "br_near_zero": near_zero,
           "br_section7": section7,
           "br_section7_reading_b": lambda: section7(("reading B, daily shares, 20 seeds",)),
           "br_reading_a": reading_a_not_selected, "br_verdicts_06b": verdicts_06b,
-          "exp4_naive": exp4_naive}
+          "exp4_naive": exp4_naive, "br_idaep_split": idaep_split}

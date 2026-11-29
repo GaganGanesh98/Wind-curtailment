@@ -218,3 +218,38 @@ in the fit, the fleet band means λ₁ and λ₂ and the cohort contrast λ₆ l
 readings at the current B; the cohort reading λ₃ keeps its one-sided bound, in every seed. None of
 the four readings except λ₃ survives the data-driven budget from Experiment 4 either. The near-zero responses describe behaviour the statutory thresholds cannot
 explain, and their cause (intraday trading, direct-marketer rules) is not identified here.
+
+## 9. Not pre-registered: gap split by intraday price
+
+Added after the results above (ported from the audit's `a13` script,
+`src/experiments/bias_regime_idaep_split.py`). The deciding rows of section 3 and the p > 20 anchor
+rows, split by the sign of the Netztransparenz ID AEP, and by a wind-level proxy (H as a share of its
+own maximum). Gap = −mean log(G/H), intervals as in section 1.
+
+<!-- generated:br_idaep_split -->
+| rows | cell | QH / days | gap −mean log(G/H) [day-block 95% CI] | 1 − ΣG/ΣH |
+|---|---|---|---|---|
+| [0, 5], no redispatch | all | 340 / 61 | 0.237 [0.186, 0.291] | 0.182 |
+| [0, 5], no redispatch | ID AEP < 0 | 228 / 53 | 0.307 [0.246, 0.370] | 0.226 |
+| [0, 5], no redispatch | ID AEP >= 0 | 112 / 39 | 0.094 [0.064, 0.131] | 0.093 |
+| [0, 5], no redispatch | ID AEP >= 10 | 49 / 21 | 0.049 [0.024, 0.082] | 0.033 |
+| p > 20 anchor, no redispatch | all | 24,800 / 347 | 0.017 [0.015, 0.018] | 0.016 |
+| p > 20 anchor, no redispatch | ID AEP < 0 | 251 / 77 | 0.127 [0.101, 0.161] | 0.097 |
+| p > 20 anchor, no redispatch | ID AEP >= 0 | 24,549 / 347 | 0.015 [0.014, 0.017] | 0.015 |
+| p > 20 anchor, no redispatch, by H / max H | [0.0, 0.3) | 18,989 / 323 | 0.016 [0.014, 0.017] | 0.013 |
+| p > 20 anchor, no redispatch, by H / max H | [0.3, 0.5) | 4,824 / 181 | 0.018 [0.014, 0.022] | 0.018 |
+| p > 20 anchor, no redispatch, by H / max H | [0.5, 0.7) | 880 / 59 | 0.028 [0.021, 0.036] | 0.028 |
+| p > 20 anchor, no redispatch, by H / max H | [0.7, 1.01) | 107 / 9 | 0.047 [0.029, 0.065] | 0.046 |
+| [0, 5], no redispatch, by H / max H | ID AEP >= 0, [0.0, 0.5) | 93 / 35 | 0.091 [0.061, 0.127] | 0.094 |
+| [0, 5], no redispatch, by H / max H | ID AEP < 0, [0.0, 0.5) | 196 / 50 | 0.330 [0.265, 0.395] | 0.270 |
+| [0, 5], no redispatch, by H / max H | ID AEP >= 0, [0.5, 0.7) | 10 / 6 | 0.161 [0.078, 0.248] | 0.138 |
+| [0, 5], no redispatch, by H / max H | ID AEP < 0, [0.5, 0.7) | 22 / 5 | 0.183 [0.151, 0.272] | 0.164 |
+| [0, 5], no redispatch, by H / max H | ID AEP >= 0, [0.7, 1.01) | 9 / 2 | 0.051 [0.032, 0.074] | 0.050 |
+| [0, 5], no redispatch, by H / max H | ID AEP < 0, [0.7, 1.01) | 10 / 3 | 0.117 [0.042, 0.196] | 0.110 |
+
+- In the deciding rows, the gap is 0.307 where ID AEP < 0 and 0.094 [0.064, 0.131] where ID AEP ≥ 0, so a residual gap of 0.094 remains where the intraday price was not negative, 5.7 times the anchor's: the intraday price does not explain the whole low-price gap.
+- 251 anchor rows (price > 20, no redispatch; 77 days) have a negative ID AEP, with a gap of 0.127; without them the anchor is 0.015. So intraday-negative rows also sit inside the anchor, and the anchor is not free of the behaviour reading B describes.
+- ID AEP is not a market-wide intraday price: it is the volume-weighted price of the last trades of the quarter-hour product up to 500 MW (topped up from the hour product), published the day after delivery. It marks a negative intraday market; it does not show that the plants concerned traded or responded there.
+- The split by H / max H is a crude wind-level proxy; the high-wind cells have few days, and the gap in the anchor rises with wind level on its own.
+- Written after the decision of section 3; it changes no branch and no verdict.
+<!-- /generated -->

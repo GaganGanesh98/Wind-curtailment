@@ -361,7 +361,8 @@ TABLES = {"available_power_anchors": available_power_anchors,
 
 TABLES.update({k: (lambda k=k: _brr().TABLES[k]()) for k in (
     "br_bands_agg", "br_bands_areas", "br_intraday", "br_decision", "br_readings", "br_near_zero",
-    "br_section7", "br_section7_reading_b", "br_reading_a", "br_verdicts_06b", "exp4_naive")})
+    "br_section7", "br_section7_reading_b", "br_reading_a", "br_verdicts_06b", "exp4_naive",
+    "br_idaep_split")})
 
 
 def _brr():
