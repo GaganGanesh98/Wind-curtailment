@@ -1,0 +1,5 @@
+subset,model,unit,metric,value,lo,hi,n_qh,n_days
+all look-alike,"NAIVE (F × exp(median y), per area)",three-area aggregate,bias (mean log G/Â),-0.008394688642248887,-0.04450590461554753,0.024457821732996602,2430,206
+all look-alike,"NAIVE (F × exp(median y), per area)",three-area aggregate,sigma (sd log G/Â),0.23584784124797198,0.19445564221246173,0.27731626990399527,2430,206
+all look-alike,"NAIVE (F × exp(median y), per area)",pooled area rows,bias (mean log G/Â),0.05492642645851697,0.013665429035972452,0.09666808128490487,8749,285
+all look-alike,"NAIVE (F × exp(median y), per area)",pooled area rows,sigma (sd log G/Â),0.43219845273266816,0.3847434324678866,0.4808710174623522,8749,285

@@ -6,6 +6,31 @@ figure below is generated from those artifacts. Steps 3 to 5 are done: N1 (step 
 descriptive step 4 after S2 failed (see the interpretation section before step 4), and the docs and
 figures (step 5).
 
+## Restatement (29 Nov 2026, after the external audit and `docs/26_bias_regime_results.md`)
+
+**What Experiment 4 shows.** The learned forecasting models do not beat a constant rescaling of F.
+A baseline that multiplies F by one constant per area and fold (the median of log(G/F) on the same
+clean training rows, `src/method/learned_potential/naive.py`; not pre-registered, added after the
+audit) has the same aggregate look-alike σ as the best learned model, L1. At the pooled area rows
+L1's σ is lower, but the intervals overlap:
+
+<!-- generated:exp4_naive -->
+| unit (all look-alike rows) | σ: F × constant (naive) | σ: L1 | σ: L2 | σ: N1 (appendix) | σ: F |
+|---|---|---|---|---|---|
+| three-area aggregate | 0.2358 [0.1945, 0.2773] | 0.2354 [0.1944, 0.2773] | 0.2421 [0.2004, 0.2854] | 0.2358 [0.1962, 0.2762] | 0.2370 [0.1953, 0.2790] |
+| pooled area rows | 0.4322 [0.3847, 0.4809] | 0.3945 [0.3553, 0.4348] | 0.4005 [0.3625, 0.4384] | 0.4139 [0.3721, 0.4554] | 0.4333 [0.3855, 0.4821] |
+<!-- /generated -->
+
+**Its useful output is the learned bias of H.** b̂_H, the mean log(H/Â) at negative prices
+(step 4 below), is now used as the secondary, data-driven bias budget of the bias-regime analysis
+(`docs/25_bias_regime_preregistration.md` section 7, results in `docs/26_bias_regime_results.md`).
+It is still descriptive in the sense of this experiment: L2 failed S2, so it is a second budget
+beside the pre-registered one, not a replacement for it.
+
+**The temporal CNN (N1)** is moved to the appendix at the end of this document. It is reported as
+fitted and its scores stay in every table, but it is no longer part of the main narrative: it adds
+nothing over L1 or the naive baseline, and its validation curves are unstable in every fit.
+
 ## Step 2: L1 and L2 (LightGBM)
 
 **Hyperparameter selection** (pre-window fold, `gbm_selection.csv`):
@@ -132,56 +157,7 @@ Written before any N1 fit, from the L1, L2 and F scores of step 2.
 - Descriptive only; no criterion changes.
 <!-- /generated -->
 
-## Step 3: N1 (temporal CNN)
-
-**Hyperparameter selection** (pre-window fold, `cnn_selection.csv`):
-
-<!-- generated:exp4_cnn_selection -->
-| layers | channels | weighted median pinball loss, validation month | best epoch | chosen |
-|---|---|---|---|---|
-| 2 | 16 | 0.1587 | 3 | yes |
-| 2 | 32 | 0.1656 | 3 |  |
-| 3 | 16 | 0.1625 | 3 |  |
-| 3 | 32 | 0.1735 | 3 |  |
-<!-- /generated -->
-
-<!-- generated:exp4_cnn_grid_edge -->
-- **Grid edge.** The selection chose 2 layers and 16 channels: the lower edge of the layers axis and the lower edge of the channels axis, the smallest configuration in the pre-registered grid. The grid is not changed and nothing was retuned; a smaller network outside it might have scored better.
-<!-- /generated -->
-
-**Loss curves** (`cnn_loss_trace.csv`, from a logged re-run that reproduced every stored fit bit for
-bit; summary `cnn_trace_summary.csv`; figure `figures/14_exp4_n1_loss_curves.png`). The validation
-loss is computed on the last 28 days of each training span only, importance-weighted as
-pre-registered.
-
-<!-- generated:exp4_cnn_trace -->
-| fit | config | epochs | best epoch | train loss: epoch 1 / best / last | validation loss: epoch 1 / best / last | max above best | pattern |
-|---|---|---|---|---|---|---|---|
-| selection | 2 × 16 | 9 | 3 | 0.0911 / 0.0769 / 0.0696 | 0.1013 / 0.0906 / 0.1038 | 21.6% | unstable |
-| selection | 2 × 32 | 9 | 3 | 0.0888 / 0.0760 / 0.0670 | 0.1010 / 0.0921 / 0.1054 | 20.9% | unstable |
-| selection | 3 × 16 | 9 | 3 | 0.0919 / 0.0766 / 0.0674 | 0.1057 / 0.0933 / 0.1006 | 22.9% | unstable |
-| selection | 3 × 32 | 9 | 3 | 0.0916 / 0.0753 / 0.0649 | 0.1069 / 0.0928 / 0.1008 | 19.0% | unstable |
-| 2025-10 | 2 × 16 | 9 | 3 | 0.0906 / 0.0784 / 0.0707 | 0.0732 / 0.0673 / 0.0718 | 25.8% | unstable |
-| 2025-11 | 2 × 16 | 7 | 1 | 0.0898 / 0.0898 / 0.0720 | 0.0727 / 0.0727 / 0.0912 | 25.4% | unstable |
-| 2025-12 | 2 × 16 | 8 | 2 | 0.0889 / 0.0805 / 0.0714 | 0.0439 / 0.0437 / 0.0474 | 9.3% | unstable |
-| 2026-01 | 2 × 16 | 14 | 8 | 0.0882 / 0.0713 / 0.0675 | 0.0389 / 0.0330 / 0.0375 | 17.6% | unstable |
-| 2026-02 | 2 × 16 | 10 | 4 | 0.0870 / 0.0741 / 0.0690 | 0.0401 / 0.0395 / 0.0424 | 14.4% | unstable |
-| 2026-03 | 2 × 16 | 8 | 2 | 0.0851 / 0.0772 / 0.0692 | 0.0428 / 0.0394 / 0.0438 | 23.3% | unstable |
-| 2026-04 | 2 × 16 | 14 | 8 | 0.0822 / 0.0672 / 0.0627 | 0.1016 / 0.0931 / 0.1075 | 22.6% | unstable |
-| 2026-05 | 2 × 16 | 15 | 9 | 0.0838 / 0.0674 / 0.0638 | 0.0797 / 0.0771 / 0.0820 | 10.0% | unstable |
-| 2026-06 | 2 × 16 | 11 | 5 | 0.0838 / 0.0712 / 0.0665 | 0.0729 / 0.0693 / 0.0731 | 6.1% | unstable |
-| 2026-07 | 2 × 16 | 10 | 4 | 0.0831 / 0.0719 / 0.0661 | 0.1196 / 0.1133 / 0.1260 | 13.5% | unstable |
-| 2026-08 | 2 × 16 | 11 | 5 | 0.0867 / 0.0743 / 0.0704 | 0.0918 / 0.0860 / 0.0879 | 6.7% | unstable |
-| 2026-09 | 2 × 16 | 10 | 4 | 0.0871 / 0.0763 / 0.0712 | 0.1180 / 0.1147 / 0.1208 | 12.5% | unstable |
-<!-- /generated -->
-
-<!-- generated:exp4_cnn_trace_note -->
-- **Rule.** With rel = (validation loss − best) / best: flat if every epoch is within 2% of the best; rising after the best epoch if, from the best epoch on, no epoch-to-epoch fall exceeds 0.5% of the best and the last epoch is at least 2% above it; unstable otherwise. Descriptive only.
-- **Counts over the 16 fits:** unstable 16. Training loss falls in every fit (epoch 1 to last: 0.0822–0.0919 to 0.0627–0.0720); the folds' best epochs run from 1 to 9.
-- The validation windows are the last 28 days of each training span, so their level moves with the season of that window; compare curves within a fit, not across fits.
-<!-- /generated -->
-
-N1's look-alike scores are in the tables of step 2.
+N1's scores (temporal CNN, appendix) are in the tables of step 2.
 
 ## Criteria after step 3 (final for S1 to S3)
 
@@ -251,3 +227,54 @@ pre-registered 0.01 B grid; `exp3_arm_readings.csv`):
 **Figures.** `figures/15_exp4_lookalike_error.png` (look-alike error per model),
 `figures/16_exp4_bias_descriptive.png` (b̂_H per area, trimmed and untrimmed, descriptive),
 `figures/17_exp4_overlap.png` (domain score distributions), and `figures/14_exp4_n1_loss_curves.png`.
+
+## Appendix: step 3, N1 (temporal CNN)
+
+**Hyperparameter selection** (pre-window fold, `cnn_selection.csv`):
+
+<!-- generated:exp4_cnn_selection -->
+| layers | channels | weighted median pinball loss, validation month | best epoch | chosen |
+|---|---|---|---|---|
+| 2 | 16 | 0.1587 | 3 | yes |
+| 2 | 32 | 0.1656 | 3 |  |
+| 3 | 16 | 0.1625 | 3 |  |
+| 3 | 32 | 0.1735 | 3 |  |
+<!-- /generated -->
+
+<!-- generated:exp4_cnn_grid_edge -->
+- **Grid edge.** The selection chose 2 layers and 16 channels: the lower edge of the layers axis and the lower edge of the channels axis, the smallest configuration in the pre-registered grid. The grid is not changed and nothing was retuned; a smaller network outside it might have scored better.
+<!-- /generated -->
+
+**Loss curves** (`cnn_loss_trace.csv`, from a logged re-run that reproduced every stored fit bit for
+bit; summary `cnn_trace_summary.csv`; figure `figures/14_exp4_n1_loss_curves.png`). The validation
+loss is computed on the last 28 days of each training span only, importance-weighted as
+pre-registered.
+
+<!-- generated:exp4_cnn_trace -->
+| fit | config | epochs | best epoch | train loss: epoch 1 / best / last | validation loss: epoch 1 / best / last | max above best | pattern |
+|---|---|---|---|---|---|---|---|
+| selection | 2 × 16 | 9 | 3 | 0.0911 / 0.0769 / 0.0696 | 0.1013 / 0.0906 / 0.1038 | 21.6% | unstable |
+| selection | 2 × 32 | 9 | 3 | 0.0888 / 0.0760 / 0.0670 | 0.1010 / 0.0921 / 0.1054 | 20.9% | unstable |
+| selection | 3 × 16 | 9 | 3 | 0.0919 / 0.0766 / 0.0674 | 0.1057 / 0.0933 / 0.1006 | 22.9% | unstable |
+| selection | 3 × 32 | 9 | 3 | 0.0916 / 0.0753 / 0.0649 | 0.1069 / 0.0928 / 0.1008 | 19.0% | unstable |
+| 2025-10 | 2 × 16 | 9 | 3 | 0.0906 / 0.0784 / 0.0707 | 0.0732 / 0.0673 / 0.0718 | 25.8% | unstable |
+| 2025-11 | 2 × 16 | 7 | 1 | 0.0898 / 0.0898 / 0.0720 | 0.0727 / 0.0727 / 0.0912 | 25.4% | unstable |
+| 2025-12 | 2 × 16 | 8 | 2 | 0.0889 / 0.0805 / 0.0714 | 0.0439 / 0.0437 / 0.0474 | 9.3% | unstable |
+| 2026-01 | 2 × 16 | 14 | 8 | 0.0882 / 0.0713 / 0.0675 | 0.0389 / 0.0330 / 0.0375 | 17.6% | unstable |
+| 2026-02 | 2 × 16 | 10 | 4 | 0.0870 / 0.0741 / 0.0690 | 0.0401 / 0.0395 / 0.0424 | 14.4% | unstable |
+| 2026-03 | 2 × 16 | 8 | 2 | 0.0851 / 0.0772 / 0.0692 | 0.0428 / 0.0394 / 0.0438 | 23.3% | unstable |
+| 2026-04 | 2 × 16 | 14 | 8 | 0.0822 / 0.0672 / 0.0627 | 0.1016 / 0.0931 / 0.1075 | 22.6% | unstable |
+| 2026-05 | 2 × 16 | 15 | 9 | 0.0838 / 0.0674 / 0.0638 | 0.0797 / 0.0771 / 0.0820 | 10.0% | unstable |
+| 2026-06 | 2 × 16 | 11 | 5 | 0.0838 / 0.0712 / 0.0665 | 0.0729 / 0.0693 / 0.0731 | 6.1% | unstable |
+| 2026-07 | 2 × 16 | 10 | 4 | 0.0831 / 0.0719 / 0.0661 | 0.1196 / 0.1133 / 0.1260 | 13.5% | unstable |
+| 2026-08 | 2 × 16 | 11 | 5 | 0.0867 / 0.0743 / 0.0704 | 0.0918 / 0.0860 / 0.0879 | 6.7% | unstable |
+| 2026-09 | 2 × 16 | 10 | 4 | 0.0871 / 0.0763 / 0.0712 | 0.1180 / 0.1147 / 0.1208 | 12.5% | unstable |
+<!-- /generated -->
+
+<!-- generated:exp4_cnn_trace_note -->
+- **Rule.** With rel = (validation loss − best) / best: flat if every epoch is within 2% of the best; rising after the best epoch if, from the best epoch on, no epoch-to-epoch fall exceeds 0.5% of the best and the last epoch is at least 2% above it; unstable otherwise. Descriptive only.
+- **Counts over the 16 fits:** unstable 16. Training loss falls in every fit (epoch 1 to last: 0.0822–0.0919 to 0.0627–0.0720); the folds' best epochs run from 1 to 9.
+- The validation windows are the last 28 days of each training span, so their level moves with the season of that window; compare curves within a fit, not across fits.
+<!-- /generated -->
+
+N1's look-alike scores are in the tables of step 2.
