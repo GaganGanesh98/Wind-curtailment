@@ -1,0 +1,23 @@
+{
+ "n_qh": 340,
+ "n_with_id_aep": 340,
+ "n_days": 61,
+ "n_id_aep_negative": 228,
+ "share_negative": 0.6705882352941176,
+ "ci": [
+  0.5772794549998741,
+  0.7548007680773853
+ ],
+ "ci_lo_range": [
+  0.5736187637458039,
+  0.5805345309423496
+ ],
+ "ci_hi_range": [
+  0.7518286693758064,
+  0.75741421469729
+ ],
+ "median_id_aep": -2.3099999999999996,
+ "majority_threshold": 0.5,
+ "most_negative": true,
+ "source": "data/raw/netztransparenz/id_aep/id_aep_2025-10-01_2026-10-01_utc_dl2026-11-29.csv"
+}

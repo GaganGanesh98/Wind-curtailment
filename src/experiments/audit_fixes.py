@@ -158,7 +158,8 @@ def _budgets(which: str) -> list[float]:
 
 
 def eps_rows(panel: dict, bs, seeds, out: Path, percentiles=(95.0,), blocks=("day",),
-             eps_from=None, tag: dict | None = None) -> Path:
+             eps_from=None, tag: dict | None = None, problem=None,
+             lams: tuple = SEED_LAMS) -> Path:
     """V2's full-window arm at each b, solved at eps from each (seed, percentile, block).
 
     `eps_from`, if given, maps (b, percentile, block) to a fixed eps and seeds are ignored
@@ -172,7 +173,7 @@ def eps_rows(panel: dict, bs, seeds, out: Path, percentiles=(95.0,), blocks=("da
     try:
         for b in bs:
             scaled = {**panel, "f": np.asarray(panel["f"], dtype=float) * np.exp(b)}
-            prob = arm_problem(scaled, "main", panel["keep"], "window", False)
+            prob = (problem or arm_problem)(scaled, "main", panel["keep"], "window", False)
             jobs = []
             if eps_from is not None:
                 for q in percentiles:
@@ -197,7 +198,7 @@ def eps_rows(panel: dict, bs, seeds, out: Path, percentiles=(95.0,), blocks=("da
                 rows = arm_rows(prob, eps_info)
                 for r in rows:
                     r.update({"b": b, **key, **(tag or {})})
-                rows = [r for r in rows if r["lam"] in SEED_LAMS]
+                rows = [r for r in rows if r["lam"] in lams]
                 if writer is None:
                     fh = open(out, "w", newline="", encoding="utf-8")
                     writer = csv.DictWriter(fh, fieldnames=list(rows[0]), lineterminator="\n")

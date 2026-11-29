@@ -272,7 +272,8 @@ def arm_rows(prob: dict, eps_info: dict) -> list[dict]:
     }
 
     out = []
-    for name in ("L1", "L2", "L3", "L4", "L5", "L6", "L7"):
+    names = ("L1", "L2", "L3", "L4", "L5", "L6", "L7")
+    for name in names + tuple(k for k in specs if k not in names):   # extras: docs/26
         spec = specs[name]
         row = {**common, "lam": name, "defined": bool(spec.get("defined")),
                "n_qh_lam": int(spec.get("n_qh", 0)), "note": spec.get("note", ""),
