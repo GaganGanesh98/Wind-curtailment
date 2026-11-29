@@ -165,6 +165,35 @@ static shares.
 - The 2005 vintage leaves support on 2026-01-01: three-area out-of-support capacity rises by 1,119.6 MW overnight. In the static run it was out of support for the whole window.
 <!-- /generated -->
 
+Decommissioned units whose control area came from their federal state, by state (added
+29 Nov 2026; `artifacts/audit_fixes/decommissioned_state_proxy_by_state.csv`). A state is flagged as
+served by more than one TSO when the register's own grid-connection data put its operating units in
+more than one control area:
+
+<!-- generated:audit_shares_proxy_by_state -->
+| federal state | proxy control area | units | MW | of which decommissioned on or after 2025-10-01: units / MW | control areas of the state's operating units in the register | operating capacity in the proxy's control area | served by more than one TSO | in the ingest's SPLIT_STATES list |
+|---|---|---|---|---|---|---|---|---|
+| Niedersachsen | TenneT | 698 | 983.9 | 154 / 243.8 | 3 (50Hertz, Amprion, TenneT) | 89.0% | **yes** | yes |
+| Schleswig-Holstein | TenneT | 525 | 662.4 | 46 / 47.7 | 1 (TenneT) | 100.0% | no | no |
+| Nordrhein-Westfalen | Amprion | 465 | 478.7 | 60 / 60.0 | 2 (Amprion, TenneT) | 79.9% | **yes** | no |
+| Sachsen-Anhalt | 50Hertz | 378 | 441.9 | 101 / 128.2 | 2 (50Hertz, TenneT) | 99.2% | **yes** | no |
+| Brandenburg | 50Hertz | 248 | 267.2 | 38 / 45.5 | 1 (50Hertz) | 100.0% | no | no |
+| Rheinland-Pfalz | Amprion | 110 | 159.8 | 21 / 31.1 | 1 (Amprion) | 100.0% | no | no |
+| Mecklenburg-Vorpommern | 50Hertz | 133 | 117.1 | 34 / 30.1 | 1 (50Hertz) | 100.0% | no | no |
+| Thueringen | 50Hertz | 70 | 92.6 | 16 / 18.6 | 2 (50Hertz, TenneT) | 97.6% | **yes** | no |
+| Sachsen | 50Hertz | 73 | 47.0 | 9 / 5.6 | 1 (50Hertz) | 100.0% | no | no |
+| Baden-Wuerttemberg | TransnetBW | 53 | 46.8 | 7 / 6.0 | 3 (Amprion, TenneT, TransnetBW) | 98.7% | **yes** | yes |
+| Hessen | TenneT | 58 | 38.4 | 15 / 11.3 | 2 (Amprion, TenneT) | 85.2% | **yes** | yes |
+| Bremen | TenneT | 9 | 17.6 | 6 / 12.0 | 1 (TenneT) | 100.0% | no | no |
+| Saarland | Amprion | 9 | 14.2 | 1 / 2.0 | 1 (Amprion) | 100.0% | no | no |
+| Bayern | TenneT | 56 | 13.5 | 10 / 1.5 | 4 (50Hertz, Amprion, TenneT, TransnetBW) | 89.3% | **yes** | yes |
+| Hamburg | 50Hertz | 7 | 3.8 | 3 / 1.8 | 1 (50Hertz) | 100.0% | no | no |
+| Berlin | 50Hertz | 2 | 0.0 | 0 / 0.0 | 1 (50Hertz) | 100.0% | no | no |
+| total |  | 2,894 | 3,385.0 | 521 / 645.4 |  |  |  |  |
+
+States served by more than one TSO hold 1,778 of these units (2,095.8 MW); for them the proxy can put a unit in the wrong control area. The ingest's hand-written SPLIT_STATES list and the register disagree for 3 of these states; the register is the better guide.
+<!-- /generated -->
+
 Experiment 3 at B = 0, old (static) against new (daily):
 
 <!-- generated:audit_shares_b0 -->

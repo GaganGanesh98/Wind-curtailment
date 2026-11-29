@@ -190,6 +190,32 @@ def shares_values() -> str:
     ])
 
 
+def shares_proxy_by_state() -> str:
+    from src.method.cohort_shares_daily import PROXY_BY_STATE
+    t = pl.read_csv(PROXY_BY_STATE, schema_overrides={"Bundesland": pl.String})
+    rows = [[r["state"], r["proxy_control_area"], f"{r['units']:,}", f"{r['mw']:,.1f}",
+             f"{r['units_decommissioned_in_or_after_window']:,} / "
+             f"{r['mw_decommissioned_in_or_after_window']:,.1f}",
+             f"{r['n_tsos_in_register']} ({r['tsos_in_register'].replace('|', ', ')})",
+             f"{r['register_capacity_share_in_proxy_tso']:.1%}",
+             "**yes**" if r["served_by_more_than_one_tso"] else "no",
+             "yes" if r["in_split_states"] else "no"] for r in t.iter_rows(named=True)]
+    rows.append(["total", "", f"{int(t['units'].sum()):,}", f"{t['mw'].sum():,.1f}",
+                 f"{int(t['units_decommissioned_in_or_after_window'].sum()):,} / "
+                 f"{t['mw_decommissioned_in_or_after_window'].sum():,.1f}", "", "", "", ""])
+    flagged = t.filter(pl.col("served_by_more_than_one_tso"))
+    return (_md(["federal state", "proxy control area", "units", "MW",
+                 "of which decommissioned on or after 2025-10-01: units / MW",
+                 "control areas of the state's operating units in the register",
+                 "operating capacity in the proxy's control area", "served by more than one TSO",
+                 "in the ingest's SPLIT_STATES list"], rows)
+            + f"\n\nStates served by more than one TSO hold {int(flagged['units'].sum()):,} of these "
+              f"units ({flagged['mw'].sum():,.1f} MW); for them the proxy can put a unit in the wrong "
+              f"control area. The ingest's hand-written SPLIT_STATES list and the register disagree "
+              f"for {t.filter(pl.col('served_by_more_than_one_tso') != pl.col('in_split_states')).height} "
+              f"of these states; the register is the better guide.")
+
+
 def shares_b0() -> str:
     t = pl.read_csv(af.SHARES_TABLE)
     rows = []
@@ -245,4 +271,5 @@ def rq1() -> str:
 TABLES = {"audit_redispatch": redispatch, "audit_seeds_mc": seeds_mc, "audit_seeds_b0": seeds_b0,
           "audit_seeds_breakdowns": seeds_breakdowns, "audit_eps_table": eps_table,
           "audit_shares_values": shares_values, "audit_shares_b0": shares_b0,
+          "audit_shares_proxy_by_state": shares_proxy_by_state,
           "audit_direct": direct, "audit_rq1": rq1}

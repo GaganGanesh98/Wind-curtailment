@@ -355,6 +355,7 @@ TABLES = {"available_power_anchors": available_power_anchors,
           **{k: (lambda k=k: _af().TABLES[k]()) for k in (
               "audit_redispatch", "audit_seeds_mc", "audit_seeds_b0", "audit_seeds_breakdowns",
               "audit_eps_table", "audit_shares_values", "audit_shares_b0", "audit_direct",
+              "audit_shares_proxy_by_state",
               "audit_rq1")}}
 
 

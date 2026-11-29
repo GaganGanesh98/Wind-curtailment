@@ -117,3 +117,27 @@ def test_2005_vintage_moves_cohort_on_new_year_in_the_committed_shares():
     jump = oos("2026-01-01") - oos("2025-12-31")
     assert jump > 500.0                                     # the 2005 vintage leaves support
     assert pre("2025-12-31") - pre("2026-01-01") == pytest.approx(jump, abs=1.0)
+
+
+def test_state_proxy_table_adds_up_to_the_units_log():
+    """Decommissioned units on the federal-state proxy, by state: totals equal the units log, and
+    the multi-TSO flag is exactly 'more than one control area in the register'."""
+    t = pl.read_csv(csd.PROXY_BY_STATE, schema_overrides={"Bundesland": pl.String})
+    u = pl.read_csv(csd.UNITS_LOG, schema_overrides={"EinheitBetriebsstatus": pl.String}).filter(
+        (pl.col("EinheitBetriebsstatus") == "38") & (pl.col("control_area_source") == "state proxy"))
+    assert int(t["units"].sum()) == int(u["units"].sum())
+    assert t["mw"].sum() == pytest.approx(float(u["mw"].sum()), abs=1e-6)
+    assert t["Bundesland"].is_unique().all()
+    assert (t["served_by_more_than_one_tso"] == (t["n_tsos_in_register"] > 1)).all()
+    assert ((t["register_capacity_share_in_proxy_tso"] > 0)
+            & (t["register_capacity_share_in_proxy_tso"] <= 1)).all()
+    assert (t["units_decommissioned_in_or_after_window"] <= t["units"]).all()
+
+
+@pytest.mark.needs_data(RAW, "data/processed/mastr_wind_2026-10-31.parquet")
+def test_state_proxy_table_reproduces():
+    got = csd.proxy_by_state(csd.load_fleet())
+    ref = pl.read_csv(csd.PROXY_BY_STATE, schema_overrides={"Bundesland": pl.String})
+    assert got.select(["state", "units", "n_tsos_in_register"]).equals(
+        ref.select(["state", "units", "n_tsos_in_register"]).cast(got.select(["state", "units", "n_tsos_in_register"]).schema))
+    assert got["mw"].to_list() == pytest.approx(ref["mw"].to_list(), abs=1e-9)

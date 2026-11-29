@@ -97,7 +97,7 @@ def load_fleet(snapshot: str = SNAPSHOT) -> pl.DataFrame:
             return_dtype=pl.String).alias("base_cohort"))
     return df.select(["EinheitMastrNummer", "EinheitBetriebsstatus", "commissioned",
                       "decommissioned", "net_kw", "pilot", "control_area",
-                      "control_area_source", "support_end", "base_cohort"])
+                      "control_area_source", "support_end", "base_cohort", "Bundesland"])
 
 
 def present_on(fleet: pl.DataFrame, d: date) -> np.ndarray:
@@ -156,6 +156,53 @@ def load_daily(path: Path = OUT) -> pl.DataFrame:
     return pl.read_csv(path)
 
 
+PROXY_BY_STATE = REPO_ROOT / "artifacts" / "audit_fixes" / "decommissioned_state_proxy_by_state.csv"
+
+
+def proxy_by_state(fleet: pl.DataFrame) -> pl.DataFrame:
+    """Decommissioned units (status 38) whose control area is the federal-state proxy, by state.
+
+    `n_tsos_in_register` counts the distinct control areas that the snapshot's own register data
+    (Netzanschlusspunkt, non-proxy) give for operating units in that state; > 1 means the state is
+    served by more than one grid operator, so the proxy can be wrong there. `in_split_states` is
+    `ingest_mastr.SPLIT_STATES`, the ingest's hand-written list, shown beside it.
+    `register_capacity_share_in_proxy_tso`: share of the state's operating, register-mapped
+    capacity that sits in the proxy's TSO -- how often the proxy is right for operating units.
+    """
+    from src.method.ingest_mastr import SPLIT_STATES
+    snap = pl.read_parquet(PROCESSED_DIR / f"mastr_wind_{SNAPSHOT}.parquet").filter(
+        ~pl.col("control_area_is_proxy"))
+    tsos = snap.group_by("Bundesland").agg(pl.col("control_area").n_unique().alias("n_tsos_in_register"),
+                                           pl.col("control_area").unique().sort().str.join("|")
+                                           .alias("tsos_in_register"))
+    proxy_tso = {k: v[1] for k, v in BUNDESLAND_TO_TSO.items()}
+    share = (snap.with_columns(pl.col("Bundesland").replace_strict(proxy_tso, default=None)
+                               .alias("_proxy"))
+             .group_by("Bundesland")
+             .agg((pl.col("net_kw").filter(pl.col("control_area") == pl.col("_proxy")).sum()
+                   / pl.col("net_kw").sum()).alias("register_capacity_share_in_proxy_tso")))
+    names = {k: v[0] for k, v in BUNDESLAND_TO_TSO.items()}
+    d = (fleet.filter((pl.col("EinheitBetriebsstatus") == "38")
+                      & (pl.col("control_area_source") == "state proxy"))
+         .group_by(["Bundesland", "control_area"])
+         .agg(pl.len().alias("units"), (pl.col("net_kw").sum() / 1000.0).alias("mw"),
+              (pl.col("decommissioned") >= START).sum().alias("units_decommissioned_in_or_after_window"),
+              (pl.col("net_kw").filter(pl.col("decommissioned") >= START).sum() / 1000.0)
+              .alias("mw_decommissioned_in_or_after_window"))
+         .join(tsos, on="Bundesland", how="left").join(share, on="Bundesland", how="left")
+         .with_columns(pl.col("Bundesland").replace_strict(names, default=None).alias("state"),
+                       pl.col("n_tsos_in_register").fill_null(0),
+                       pl.col("Bundesland").is_in(list(SPLIT_STATES)).alias("in_split_states"))
+         .with_columns((pl.col("n_tsos_in_register") > 1).alias("served_by_more_than_one_tso"))
+         .rename({"control_area": "proxy_control_area"})
+         .sort("mw", descending=True))
+    return d.select(["state", "Bundesland", "proxy_control_area", "units", "mw",
+                     "units_decommissioned_in_or_after_window", "mw_decommissioned_in_or_after_window",
+                     "n_tsos_in_register", "tsos_in_register",
+                     "register_capacity_share_in_proxy_tso", "served_by_more_than_one_tso",
+                     "in_split_states"])
+
+
 def main() -> None:
     fleet = load_fleet()
     daily = daily_capacity(fleet)
@@ -167,6 +214,9 @@ def main() -> None:
            .sort(["EinheitBetriebsstatus", "control_area_source"]))
     log.write_csv(UNITS_LOG)
     print(log)
+    pb = proxy_by_state(fleet)
+    pb.write_csv(PROXY_BY_STATE)
+    print(pb)
     print(f"wrote {OUT} ({daily.height} rows)")
 
 
