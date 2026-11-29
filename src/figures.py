@@ -65,7 +65,8 @@ def event_day_data() -> pl.DataFrame:
     import io
     from src.method.available_power import AGG_NAME, load_frames
     with contextlib.redirect_stdout(io.StringIO()):          # the loader prints progress
-        agg = load_frames("quality-assured")[AGG_NAME]
+        # Figure 01's committed data use the pre-docs/24 redispatch spread.
+        agg = load_frames("quality-assured", redispatch_spread="stated_mean")[AGG_NAME]
     day = motivation_day()
     return (agg.filter(pl.col("berlin_date") == day).sort("ts_utc")
                .select(pl.from_epoch("ts_utc", time_unit="ms").alias("ts_utc"), "berlin_date",
