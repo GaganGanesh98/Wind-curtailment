@@ -202,6 +202,14 @@ Reported as extras; none of them changes a verdict.
 
 ## 8. What this means for the verdicts
 
+**The direct estimator of λ₁ and λ₂** (the band mean of ĉ in `docs/06_exp3_german_application.md`,
+`docs/10_posthoc_breakdown_grid.md` and `docs/11b_redispatch_sensitivity_results.md`) is valid only
+under the day-ahead-only exposure model; not valid under reading B. Why: λ₁ and λ₂ are the
+switched-off share explained by day-ahead exposure, and under reading B part of the gap at negative
+day-ahead prices is switch-off in response to intraday prices (the near-zero response shows it exists
+at day-ahead prices of zero and above), so the band mean of ĉ mixes both and no longer estimates
+λ₁ or λ₂ as defined.
+
 The verdict table in `docs/06b_policy_use_and_data_requirement.md` now follows the branch taken.
 The rule attributes the low-price gap to switch-off at day-ahead prices ≥ 0 (reading B), which
 the exposure model could not represent, rather than to a larger bias of H; this analysis cannot

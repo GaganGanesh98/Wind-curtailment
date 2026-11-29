@@ -31,7 +31,7 @@ pre-registered V2 cells bit for bit for all seven quantities. Every hull below i
 unrounded lo and hi in the cells file, and each margin is in the reading's own unit.
 
 <!-- generated:posthoc_grid_results -->
-| reading tested | grid | largest B at which it holds | breakdown B | at bias 0.0324 in size: holds? (margin at the B it needs) | at bias 0.0326 in size: holds? (margin at the B it needs) | direct estimate (band mean of ĉ): day-block 95% CI hull over b in [−B, B] at the B bias 0.0326 needs |
+| reading tested | grid | largest B at which it holds | breakdown B | at bias 0.0324 in size: holds? (margin at the B it needs) | at bias 0.0326 in size: holds? (margin at the B it needs) | direct estimate (band mean of ĉ): day-block 95% CI hull over b in [−B, B] at the B bias 0.0326 needs (valid only under the day-ahead-only exposure model; not valid under reading B) |
 |---|---|---|---|---|---|---|
 | λ₁ informative (width < 0.25) | post-hoc 0.0025 | 0.0350 | 0.0375 | yes at B = 0.0325 (+0.0034916) | yes at B = 0.0350 (+0.0004961) | [0.3481, 0.4635] |
 | λ₂ ≥ 0.50 | post-hoc 0.0025 | 0.0500 | 0.0525 | yes at B = 0.0325 (+0.0096231) | yes at B = 0.0350 (+0.0083802) | [0.6224, 0.7398] |

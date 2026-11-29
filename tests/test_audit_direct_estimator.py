@@ -65,3 +65,11 @@ def test_direct_rows_reproduce_the_committed_b0_values():
         ref = af.direct_at(lam, 0.0)
         for k in ("estimate", "ci_lo", "ci_hi", "n_qh", "n_days"):
             assert got[lam][k] == pytest.approx(ref[k], rel=1e-12), (lam, k)
+
+
+def test_direct_estimator_is_labelled_with_its_validity():
+    label = ("valid only under the day-ahead-only exposure model; not valid under reading B")
+    for doc in ("docs/06_exp3_german_application.md", "docs/10_posthoc_breakdown_grid.md",
+                "docs/11b_redispatch_sensitivity_results.md", "docs/26_bias_regime_results.md"):
+        text = " ".join(open(doc, encoding="utf-8").read().split())
+        assert label in text, doc

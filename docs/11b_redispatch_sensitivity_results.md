@@ -22,7 +22,7 @@ Both arms keep at least 20 event days, so both are interpreted under the pre-reg
 ## Decision rule, against the headline
 
 <!-- generated:rd_rule -->
-| reading | arm | interval at B = 0 | direct estimate: band mean of ĉ [day-block 95% CI], B = 0 | holds at B = 0 | breakdown B | change against headline | sensitive |
+| reading | arm | interval at B = 0 | direct estimate: band mean of ĉ [day-block 95% CI], B = 0 (valid only under the day-ahead-only exposure model; not valid under reading B) | holds at B = 0 | breakdown B | change against headline | sensitive |
 |---|---|---|---|---|---|---|---|
 | λ₁ informative (width < 0.25) | headline | [0.3001, 0.5079] | 0.4084 [0.3705, 0.4444] | yes | 0.04 | — | — |
 | λ₂ ≥ 0.50 | headline | [0.5254, 0.8600] (12 event days) | 0.6868 [0.6354, 0.7306] | yes | 0.06 | — | — |

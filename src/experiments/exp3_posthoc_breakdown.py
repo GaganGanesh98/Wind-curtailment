@@ -143,7 +143,7 @@ def results_table() -> str:
     for v, need in ((cv[0], d["compare_0_needs_B"]), (cv[1], d["compare_1_needs_B"])):
         head.append(f"at bias {v:.4f} in size: holds? (margin at the B it needs)")
     head.append(f"direct estimate (band mean of ĉ): day-block 95% CI hull over b in [−B, B] at the B bias "
-                f"{cv[1]:.4f} needs")
+                f"{cv[1]:.4f} needs (valid only under the day-ahead-only exposure model; not valid under reading B)")
     out = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for r in d.iter_rows(named=True):
         lam = r["lam"]

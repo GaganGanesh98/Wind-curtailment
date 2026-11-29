@@ -215,7 +215,7 @@ def table_rule() -> str:
     s = pl.read_csv(SUMMARY, infer_schema_length=None)
     dg = _diag()
     from src.experiments.audit_fixes import direct_cell
-    out = ["| reading | arm | interval at B = 0 | direct estimate: band mean of ĉ [day-block 95% CI], B = 0 | holds at B = 0 | breakdown B | change against headline | sensitive |",
+    out = ["| reading | arm | interval at B = 0 | direct estimate: band mean of ĉ [day-block 95% CI], B = 0 (valid only under the day-ahead-only exposure model; not valid under reading B) | holds at B = 0 | breakdown B | change against headline | sensitive |",
            "|---|---|---|---|---|---|---|---|"]
     for r in s.iter_rows(named=True):
         lam = r["lam"]

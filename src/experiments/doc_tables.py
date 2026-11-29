@@ -253,10 +253,10 @@ def exp3_results() -> str:
         rows.append([SYM[lam], QTY[lam], interval, d0, f"{n['n_qh']:,} / {n['n_event_days']}",
                      tested, hb, hi, dB, bk, f"{r['real_H_k']}/{r['real_H_n']}", verdict])
     return _md(["quantity", "what it is", "full-window interval, H, B = 0",
-                "direct estimate: band mean of ĉ [day-block 95% CI], B = 0",
+                "direct estimate: band mean of ĉ [day-block 95% CI], B = 0 (valid only under the day-ahead-only exposure model; not valid under reading B)",
                 "quarter-hours / event days", "pre-registered reading tested",
                 "largest B at which it holds", "interval at that B",
-                "direct estimate: CI hull over b in [−B, B] at that B", "breakdown B",
+                "direct estimate: CI hull over b in [−B, B] at that B (valid only under the day-ahead-only exposure model; not valid under reading B)", "breakdown B",
                 "informative months, H", "monthly verdict (C0 rule)"], rows)
 
 
