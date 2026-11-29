@@ -142,6 +142,8 @@ def results_table() -> str:
     head = ["reading tested", "grid", "largest B at which it holds", "breakdown B"]
     for v, need in ((cv[0], d["compare_0_needs_B"]), (cv[1], d["compare_1_needs_B"])):
         head.append(f"at bias {v:.4f} in size: holds? (margin at the B it needs)")
+    head.append(f"direct estimate (band mean of ĉ): day-block 95% CI hull over b in [−B, B] at the B bias "
+                f"{cv[1]:.4f} needs")
     out = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for r in d.iter_rows(named=True):
         lam = r["lam"]
@@ -152,6 +154,8 @@ def results_table() -> str:
             m = margin(lam, *_hull(lam, need))
             cells.append(f"{'yes' if r[f'compare_{i}_survives'] else 'no'} at B = {need:.4f} "
                          f"({m:+.7f})")
+        from src.experiments.audit_fixes import direct_cell
+        cells.append(direct_cell(lam, float(r["compare_1_needs_B"]), places=4))
         out.append("| " + " | ".join(cells) + " |")
     return "\n".join(out)
 

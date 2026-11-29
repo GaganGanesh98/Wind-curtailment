@@ -246,11 +246,17 @@ def exp3_results() -> str:
         else:
             tested, hb, hi, bk = "none pre-registered", "—", "—", "—"
         verdict = r["verdict"] + (f"; {r['sub_label']}" if r["sub_label"] else "")
-        rows.append([SYM[lam], QTY[lam], interval, f"{n['n_qh']:,} / {n['n_event_days']}",
-                     tested, hb, hi, bk, f"{r['real_H_k']}/{r['real_H_n']}", verdict])
+        from src.experiments.audit_fixes import direct_cell
+        d0 = direct_cell(lam)
+        dB = (direct_cell(lam, float(rd[lam]["largest_B_holds"]))
+              if lam in rd and rd[lam]["largest_B_holds"] is not None else d0)
+        rows.append([SYM[lam], QTY[lam], interval, d0, f"{n['n_qh']:,} / {n['n_event_days']}",
+                     tested, hb, hi, dB, bk, f"{r['real_H_k']}/{r['real_H_n']}", verdict])
     return _md(["quantity", "what it is", "full-window interval, H, B = 0",
+                "direct estimate: band mean of ĉ [day-block 95% CI], B = 0",
                 "quarter-hours / event days", "pre-registered reading tested",
-                "largest B at which it holds", "interval at that B", "breakdown B",
+                "largest B at which it holds", "interval at that B",
+                "direct estimate: CI hull over b in [−B, B] at that B", "breakdown B",
                 "informative months, H", "monthly verdict (C0 rule)"], rows)
 
 

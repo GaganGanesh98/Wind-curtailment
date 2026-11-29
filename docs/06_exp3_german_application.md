@@ -22,16 +22,22 @@
 λ₅ in GWh):
 
 <!-- generated:exp3_results -->
-| quantity | what it is | full-window interval, H, B = 0 | quarter-hours / event days | pre-registered reading tested | largest B at which it holds | interval at that B | breakdown B | informative months, H | monthly verdict (C0 rule) |
-|---|---|---|---|---|---|---|---|---|---|
-| λ₁ | fleet switched-off share, price in (−20, −5] €/MWh | [0.300, 0.508] | 301 / 38 | λ₁ informative (width < 0.25) | 0.03 | [0.279, 0.522] | 0.04 | 2/8 | NOT IDENTIFIABLE WITH TODAY'S BEST PUBLIC ESTIMATE |
-| λ₂ | fleet switched-off share, price ≤ −50 €/MWh | [0.525, 0.860] | 149 / 12 | λ₂ ≥ 0.50 | 0.05 | [0.501, 0.866] | 0.06 | 1/3 | NOT IDENTIFIABLE WITH TODAY'S BEST PUBLIC ESTIMATE |
-| λ₃ | pre-2016 cohort response | [0.000, 0.579] | 1,050 / 60 | λ₃ ≤ 0.75 | 0.15 | [0.000, 0.658] | > 0.15 | 0/9 | NOT IDENTIFIABLE WITH TODAY'S BEST PUBLIC ESTIMATE |
-| λ₄ | merged θ ≡ 0 group (collinear pair) | [0.002, 0.996] | 2,052 / 97 | none pre-registered | — | — | — | 0/10 | NOT IDENTIFIABLE WITH TODAY'S BEST PUBLIC ESTIMATE; WOULD NEED A MORE ACCURATE ESTIMATE: σ ≤ 0.033, within the tested synthetic conditions |
-| λ₅ | counterfactual energy, GWh (threshold moved to 0) | [0.0, 533.2] | 2,052 / 97 | none pre-registered | — | — | — | 0/10 | NOT IDENTIFIABLE WITH TODAY'S BEST PUBLIC ESTIMATE; WOULD NEED A MORE ACCURATE ESTIMATE: σ ≤ 0.033, within the tested synthetic conditions |
-| λ₆ | cohort contrast λ₃ − λ₄ | [-0.967, 0.398] | 1,050 / 60 | λ₆ ≤ 0.50 | 0.03 | [-1.000, 0.485] | 0.04 | 0/9 | NOT IDENTIFIABLE WITH TODAY'S BEST PUBLIC ESTIMATE |
-| λ₇ | one member of the collinear pair | [0.000, 1.000] | 2,052 / 97 | none pre-registered | — | — | — | 0/10 | NOT IDENTIFIABLE WITH TODAY'S BEST PUBLIC ESTIMATE |
+| quantity | what it is | full-window interval, H, B = 0 | direct estimate: band mean of ĉ [day-block 95% CI], B = 0 | quarter-hours / event days | pre-registered reading tested | largest B at which it holds | interval at that B | direct estimate: CI hull over b in [−B, B] at that B | breakdown B | informative months, H | monthly verdict (C0 rule) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| λ₁ | fleet switched-off share, price in (−20, −5] €/MWh | [0.300, 0.508] | 0.408 [0.370, 0.444] | 301 / 38 | λ₁ informative (width < 0.25) | 0.03 | [0.279, 0.522] | [0.351, 0.461] | 0.04 | 2/8 | NOT IDENTIFIABLE WITH TODAY'S BEST PUBLIC ESTIMATE |
+| λ₂ | fleet switched-off share, price ≤ −50 €/MWh | [0.525, 0.860] | 0.687 [0.635, 0.731] | 149 / 12 | λ₂ ≥ 0.50 | 0.05 | [0.501, 0.866] | [0.617, 0.744] | 0.06 | 1/3 | NOT IDENTIFIABLE WITH TODAY'S BEST PUBLIC ESTIMATE |
+| λ₃ | pre-2016 cohort response | [0.000, 0.579] | — | 1,050 / 60 | λ₃ ≤ 0.75 | 0.15 | [0.000, 0.658] | — | > 0.15 | 0/9 | NOT IDENTIFIABLE WITH TODAY'S BEST PUBLIC ESTIMATE |
+| λ₄ | merged θ ≡ 0 group (collinear pair) | [0.002, 0.996] | — | 2,052 / 97 | none pre-registered | — | — | — | — | 0/10 | NOT IDENTIFIABLE WITH TODAY'S BEST PUBLIC ESTIMATE; WOULD NEED A MORE ACCURATE ESTIMATE: σ ≤ 0.033, within the tested synthetic conditions |
+| λ₅ | counterfactual energy, GWh (threshold moved to 0) | [0.0, 533.2] | — | 2,052 / 97 | none pre-registered | — | — | — | — | 0/10 | NOT IDENTIFIABLE WITH TODAY'S BEST PUBLIC ESTIMATE; WOULD NEED A MORE ACCURATE ESTIMATE: σ ≤ 0.033, within the tested synthetic conditions |
+| λ₆ | cohort contrast λ₃ − λ₄ | [-0.967, 0.398] | — | 1,050 / 60 | λ₆ ≤ 0.50 | 0.03 | [-1.000, 0.485] | — | 0.04 | 0/9 | NOT IDENTIFIABLE WITH TODAY'S BEST PUBLIC ESTIMATE |
+| λ₇ | one member of the collinear pair | [0.000, 1.000] | — | 2,052 / 97 | none pre-registered | — | — | — | — | 0/10 | NOT IDENTIFIABLE WITH TODAY'S BEST PUBLIC ESTIMATE |
 <!-- /generated -->
+
+Direct estimate (added 29 Nov 2026, `docs/24_audit_fixes.md` section 5): for the band means λ₁
+and λ₂, the plain mean of ĉ = 1 − G/H over the band's quarter-hours, with a day-block bootstrap
+95% CI, and its CI hull over the same bias grid as the identified set. It needs no exposure
+model but takes H as unbiased inside the band; it is not an identified set, and it is reported
+even where it is tighter.
 
 Readings: λ₁ and λ₂ are the switched-off share of the whole three-area onshore fleet over the
 quarter-hours in their price band (`functionals.band_mean`). The reading tested is the V0

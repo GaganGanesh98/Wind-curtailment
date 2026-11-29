@@ -22,20 +22,20 @@ Both arms keep at least 20 event days, so both are interpreted under the pre-reg
 ## Decision rule, against the headline
 
 <!-- generated:rd_rule -->
-| reading | arm | interval at B = 0 | holds at B = 0 | breakdown B | change against headline | sensitive |
-|---|---|---|---|---|---|---|
-| λ₁ informative (width < 0.25) | headline | [0.3001, 0.5079] | yes | 0.04 | — | — |
-| λ₂ ≥ 0.50 | headline | [0.5254, 0.8600] (12 event days) | yes | 0.06 | — | — |
-| λ₃ ≤ 0.75 | headline | [0.0000, 0.5792] | yes | > 0.15 | — | — |
-| λ₆ ≤ 0.50 | headline | [-0.9667, 0.3983] | yes | 0.04 | — | — |
-| λ₁ informative (width < 0.25) | M0 | [0.3204, 0.5494] | yes | 0.02 | breakdown -0.02 | yes |
-| λ₂ ≥ 0.50 | M0 | [0.4920, 0.9090] (5 event days) | no | 0.00 | verdict at B = 0 changes; breakdown -0.06 | yes |
-| λ₃ ≤ 0.75 | M0 | [0.0000, 0.5839] | yes | > 0.15 | breakdown +0.00 | no |
-| λ₆ ≤ 0.50 | M0 | [-1.0000, 0.5508] | no | 0.00 | verdict at B = 0 changes; breakdown -0.04 | yes |
-| λ₁ informative (width < 0.25) | M1 | [0.3453, 0.5489] | yes | 0.05 | breakdown +0.01 | yes |
-| λ₂ ≥ 0.50 | M1 | [0.5490, 0.9074] (6 event days) | yes | 0.11 | breakdown +0.05 | yes |
-| λ₃ ≤ 0.75 | M1 | [0.0000, 0.5976] | yes | > 0.15 | breakdown +0.00 | no |
-| λ₆ ≤ 0.50 | M1 | [-0.9979, 0.5620] | no | 0.00 | verdict at B = 0 changes; breakdown -0.04 | yes |
+| reading | arm | interval at B = 0 | direct estimate: band mean of ĉ [day-block 95% CI], B = 0 | holds at B = 0 | breakdown B | change against headline | sensitive |
+|---|---|---|---|---|---|---|---|
+| λ₁ informative (width < 0.25) | headline | [0.3001, 0.5079] | 0.4084 [0.3705, 0.4444] | yes | 0.04 | — | — |
+| λ₂ ≥ 0.50 | headline | [0.5254, 0.8600] (12 event days) | 0.6868 [0.6354, 0.7306] | yes | 0.06 | — | — |
+| λ₃ ≤ 0.75 | headline | [0.0000, 0.5792] | — | yes | > 0.15 | — | — |
+| λ₆ ≤ 0.50 | headline | [-0.9667, 0.3983] | — | yes | 0.04 | — | — |
+| λ₁ informative (width < 0.25) | M0 | [0.3204, 0.5494] | 0.4272 [0.3823, 0.4755] | yes | 0.02 | breakdown -0.02 | yes |
+| λ₂ ≥ 0.50 | M0 | [0.4920, 0.9090] (5 event days) | 0.6873 [0.6176, 0.7346] | no | 0.00 | verdict at B = 0 changes; breakdown -0.06 | yes |
+| λ₃ ≤ 0.75 | M0 | [0.0000, 0.5839] | — | yes | > 0.15 | breakdown +0.00 | no |
+| λ₆ ≤ 0.50 | M0 | [-1.0000, 0.5508] | — | no | 0.00 | verdict at B = 0 changes; breakdown -0.04 | yes |
+| λ₁ informative (width < 0.25) | M1 | [0.3453, 0.5489] | 0.4462 [0.4009, 0.4895] | yes | 0.05 | breakdown +0.01 | yes |
+| λ₂ ≥ 0.50 | M1 | [0.5490, 0.9074] (6 event days) | 0.7234 [0.6509, 0.7819] | yes | 0.11 | breakdown +0.05 | yes |
+| λ₃ ≤ 0.75 | M1 | [0.0000, 0.5976] | — | yes | > 0.15 | breakdown +0.00 | no |
+| λ₆ ≤ 0.50 | M1 | [-0.9979, 0.5620] | — | no | 0.00 | verdict at B = 0 changes; breakdown -0.04 | yes |
 <!-- /generated -->
 
 λ₁ near the informative limit, unrounded:
