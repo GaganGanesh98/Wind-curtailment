@@ -122,7 +122,7 @@ which plant groups are exposed.
 ## Results so far (RQ1 kill test v3, 29 Oct 2026 — verdict GO)
 
 - Data: SMARD 15-minute series, 1 Oct 2025 – 28 Oct 2026; 2,059 negative-price quarter-hours (QHs) on 99 event-days.
-- DE bias in negative QHs: **−1,684 MW, 95% CI [−2,694, −807]**, which is **−9.1% [−13.2, −4.8]** of the forecast.
+- DE bias in negative QHs: **−1,684 MW, 95% CI [−2,694, −807]**, which is **−9.1% [−13.2, −4.8]** of the forecast (onshore + offshore; onshore only −10.2% [−13.9, −6.4], `docs/24_audit_fixes.md`).
 - The bias deepens with price depth: −7,641 MW (−54.7%) at prices ≤ −50 €/MWh.
 - Significant in DE, 50Hertz, Amprion and TransnetBW; not in TenneT.
 - It behaves like a roughly constant ~9% proportional haircut, so a multiplicative model fits.

@@ -145,6 +145,8 @@ quarter-hours (+0.14%) — a routine SMARD data revision between v2's run and th
 | TenneT DE | 2,059 | 99 | **−325.9** | [−838.3, +137.6] | −3.6% | ❌ | −326 |
 | TransnetBW | 2,059 | 99 | **−94.4** | [−132.4, −57.6] | −24.9% | ✅ | −94 |
 
+> Label (29 Nov 2026, audit M6): e and the forecast here are onshore + offshore (`e_mw`, `da_wind_mw`). The DE −9.1% is onshore only −10.2% [−13.9, −6.4] on the same 2,059 quarter-hours and 99 days (`artifacts/audit_fixes/rq1_bias_label.csv`, `docs/24_audit_fixes.md`).
+
 All five reproduce v2 to <0.5%. TenneT is the one area whose CI includes zero, as in v2.
 In relative terms TransnetBW is the most biased area (−24.9% of its forecast), despite
 being the smallest in MW.
@@ -166,6 +168,8 @@ numerator and denominator are resampled together.
 | Windy only (DE DA forecast ≥ 10 GW) | 1,347 | 65 | **−2,402.3** | [−3,748.3, −1,172.1] | 25,812.0 | **−9.3%** | [−13.8, −4.9] | new |
 | Not windy (DE DA forecast < 10 GW) | 712 | 44 | **−326.3** | [−678.8, **+17.7**] | 4,896.9 | **−6.7%** | [−13.3, **+0.4**] | new |
 
+> Label (29 Nov 2026, audit M6): e and the forecast here are onshore + offshore (`e_mw`, `da_wind_mw`). The DE −9.1% is onshore only −10.2% [−13.9, −6.4] on the same 2,059 quarter-hours and 99 days (`artifacts/audit_fixes/rq1_bias_label.csv`, `docs/24_audit_fixes.md`).
+
 Share of total negative-QH error from the top 5 days:
 **45.1%** under v2's ranking (by mean e), **60.3%** when days are ranked by the error they
 actually contribute. See F2.
@@ -173,7 +177,7 @@ actually contribute. See F2.
 **The windy subsample is not more biased — it is the same bias on a bigger base.**
 In MW the windy bias looks 43% deeper (−2,402 vs −1,684 MW), but the mean forecast is also
 39% higher (25.8 vs 18.6 GW). In relative terms the two are **indistinguishable: −9.3%
-[−13.8, −4.9] versus −9.1% [−13.2, −4.8]**, with almost completely overlapping intervals.
+[−13.8, −4.9] versus −9.1% [−13.2, −4.8]** (both onshore + offshore; overall onshore only −10.2%), with almost completely overlapping intervals.
 *(An earlier draft of this note read the MW figures as "the bias is larger in windy
 quarter-hours". That was a scale artefact and is withdrawn.)*
 
@@ -493,7 +497,7 @@ needed here.
 **F6 — the "windy quarter-hours are more biased" reading is withdrawn.
 Cause: a scale artefact in an earlier v3 draft, not present in v2.** See §2: in MW the
 windy bias is 43% deeper, but on a 39% larger forecast base; in relative terms the windy
-and overall biases are statistically indistinguishable (−9.3% vs −9.1%).
+and overall biases are statistically indistinguishable (−9.3% vs −9.1%, onshore + offshore; onshore only −10.2% overall).
 
 No difference >10% was found in any number that v3 and v2 both computed by the same
 definition.

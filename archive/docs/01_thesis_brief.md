@@ -61,7 +61,7 @@ exposed. That structure — known exposure, unknown response — is the method g
 ## 4. Hypotheses (v2 — H1 retired, H2–H4 replace it)
 
 H1 of v1 is **answered**, not hypothesised: the kill test measured the bias
-(−9.1% [−13.2, −4.8] relative in DE negative QHs, surviving the redispatch control).
+(−9.1% [−13.2, −4.8] relative in DE negative QHs, onshore + offshore; onshore only −10.2% [−13.9, −6.4], `docs/24_audit_fixes.md`; surviving the redispatch control).
 
 - **H2:** On the semi-synthetic benchmark, the proposed model's error on A in censored QHs
   is significantly lower than B1–B4 at censoring rates ≥ 10%, and its r̂ curve error is
@@ -123,7 +123,7 @@ Observation model, per quarter-hour t and control area:
 
 - **A_t** — latent available power. Multiplicative head A_t = F_t · exp(g(x^A_t)), motivated
   by the kill-test finding that the bias is a roughly constant ~9% proportional haircut
-  (−9.1% overall vs −9.3% in windy QHs), not a fixed MW offset. g never sees price.
+  (−9.1% overall vs −9.3% in windy QHs, both onshore + offshore; onshore only −10.2% overall, `docs/24_audit_fixes.md`), not a fixed MW offset. g never sees price.
 - **θ_k,t** — switch-off threshold per cohort: 0 when the §51 trigger is active or support
   has ended, otherwise −max(0, AW_k − MV_m). Deterministic; nothing about it is learned.
 - **s_k,t = 1[p_t < θ_k,t]** — exposure, from the rule table.

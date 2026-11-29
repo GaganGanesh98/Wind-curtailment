@@ -265,7 +265,7 @@ Germany's wind fleet becomes the benchmark.
 
 **What does not change:** the RQ1 kill test (v3). It becomes the motivating evidence that the
 censoring problem is real, large and not explained by redispatch:
-−9.1% [−13.2, −4.8] relative bias in negative quarter-hours, surviving the redispatch control.
+−9.1% [−13.2, −4.8] relative bias in negative quarter-hours (onshore + offshore; onshore only −10.2% [−13.9, −6.4], `docs/24_audit_fixes.md`), surviving the redispatch control.
 
 ## 1. Title and description
 

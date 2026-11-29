@@ -246,7 +246,8 @@ Create `src/censoring/` with:
   likelihood per iteration (it must not decrease).
   **(new 30 Oct)** The kill test found the over-forecast behaves as a roughly constant
   **−9% proportional haircut** on the day-ahead forecast (−9.1% overall vs −9.3% in windy
-  QHs, almost fully overlapping intervals), not as a fixed MW offset. That is direct
+  QHs, almost fully overlapping intervals; both onshore + offshore, onshore only −10.2% overall,
+  `docs/24_audit_fixes.md`), not as a fixed MW offset. That is direct
   empirical support for the multiplicative head; record it as the motivation, and keep an
   additive-head ablation to test it.
 - `baselines.py` — B1–B5 and the oracle, spec §5. **(v1.5)** B3 = Hirth's
