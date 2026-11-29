@@ -358,6 +358,16 @@ TABLES = {"available_power_anchors": available_power_anchors,
               "audit_rq1")}}
 
 
+TABLES.update({k: (lambda k=k: _brr().TABLES[k]()) for k in (
+    "br_bands_agg", "br_bands_areas", "br_intraday", "br_decision", "br_readings", "br_near_zero",
+    "br_section7", "br_section7_reading_b", "br_reading_a", "br_verdicts_06b", "exp4_naive")})
+
+
+def _brr():
+    from src.experiments import bias_regime_report
+    return bias_regime_report
+
+
 def _af():
     from src.experiments import audit_fixes_report
     return audit_fixes_report

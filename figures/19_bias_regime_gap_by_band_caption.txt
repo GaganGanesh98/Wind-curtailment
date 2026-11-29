@@ -1,0 +1,5 @@
+19_bias_regime_gap_by_band
+
+H's gap to G by day-ahead price band (docs/25, audit-triggered): −mean log(G/H) with day-block 95% intervals (median over 20 bootstrap seeds), Experiment 3 window and quarter-hours, per control area and for the three-area aggregate; all rows and rows with no renewable redispatch (aggregate: none in any of the three areas). The dotted line is the aggregate's p > 20 anchor in no-redispatch rows. TransnetBW: log statistics on its G > 0 rows (864 quarter-hours with G = 0 left out; docs/26).
+
+Source: artifacts/bias_regime/gap_by_band.csv (columns unit, sample, band, n_qh, n_days, n_g_nonpositive, gap, gap_lo, gap_hi).
