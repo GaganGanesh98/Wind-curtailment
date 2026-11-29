@@ -91,12 +91,16 @@ def group_mean(design: BoundsDesign, s: np.ndarray, depth: np.ndarray,
     Averaged over the quarter-hours where at least one member is exposed, and
     normalised by the group's capacity share, so the number is on the same [0, 1]
     scale as a single cohort's response and the two can be read against each other.
+    With (K, T) day-varying shares (docs/24) the normalisation is per quarter-hour: row t
+    weights member k by w_kt / w_group,t.
     """
     idx = [design.cohort_ids.index(c) for c in cohort_ids if c in design.cohort_ids]
     if not idx:
         return {"lam": np.zeros(design.n_cols), "n_qh": 0, "defined": False,
                 "note": f"none of {list(cohort_ids)} is in this design"}
     w = np.asarray(shares, dtype=float)
+    if w.ndim == 2:
+        return _group_mean_t(design, s, depth, level, w, idx)
     w_grp = float(w[idx].sum())
     any_on = np.zeros(design.rows.size, dtype=bool)
     for k in idx:
@@ -112,6 +116,27 @@ def group_mean(design: BoundsDesign, s: np.ndarray, depth: np.ndarray,
             np.add.at(lam, cols, w[k] / (w_grp * n))
     return {"lam": lam, "n_qh": n, "defined": True,
             "note": f"group capacity share {w_grp:.4f}"}
+
+
+def _group_mean_t(design: BoundsDesign, s: np.ndarray, depth: np.ndarray,
+                  level: np.ndarray, w: np.ndarray, idx: list[int]) -> dict:
+    """group_mean with (K, T) shares: each row normalised by that row's group share."""
+    wr = w[:, design.rows]
+    w_grp = wr[idx].sum(axis=0)
+    any_on = np.zeros(design.rows.size, dtype=bool)
+    for k in idx:
+        any_on |= s[k, design.rows] > 0.0
+    n = int(any_on.sum())
+    if n == 0 or not (w_grp[any_on] > 0).all():
+        return {"lam": np.zeros(design.n_cols), "n_qh": 0, "defined": False,
+                "note": "the group is never exposed in this arm, or has zero capacity"}
+    lam = np.zeros(design.n_cols)
+    for k in idx:
+        r_idx, cols = _occupied(design, s, depth, level, k)
+        if r_idx.size:
+            np.add.at(lam, cols, wr[k, r_idx] / (w_grp[r_idx] * n))
+    return {"lam": lam, "n_qh": n, "defined": True,
+            "note": f"group capacity share {float(w_grp[any_on].mean()):.4f} (mean over rows)"}
 
 
 def threshold_to_zero_energy(design: BoundsDesign, s: np.ndarray, depth: np.ndarray,

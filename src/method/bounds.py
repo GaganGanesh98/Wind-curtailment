@@ -117,7 +117,8 @@ def build_design(
     """Build X and the monotonicity operators from (K, T) exposure and depth.
 
     `runlen` is the (K, T) run length in hours on each cohort's own clock; pass None
-    for a single run-length level. Columns exist only for (cohort, bin, level) cells
+    for a single run-length level. `shares` is (K,) static capacity shares, or (K, T)
+    shares that vary by quarter-hour (day-varying cohort shares, audit H3, docs/24). Columns exist only for (cohort, bin, level) cells
     that actually occur, because an empty column is unconstrained by the data and
     would make every bound trivially [0, 1] through a cell nothing was observed in.
     """
@@ -125,6 +126,10 @@ def build_design(
     depth = np.asarray(depth, dtype=float)
     w = np.asarray(shares, dtype=float)
     k_n, t_n = s.shape
+    if w.ndim == 2 and w.shape != s.shape:
+        raise ValueError(f"shares {w.shape} do not match s {s.shape}")
+    if w.ndim not in (1, 2):
+        raise ValueError("shares must be (K,) or (K, T)")
     ids = tuple(cohort_ids) if cohort_ids is not None else tuple(f"k{i}" for i in range(k_n))
     if len(ids) != k_n:
         raise ValueError(f"cohort_ids has {len(ids)} entries for {k_n} cohorts")
@@ -169,7 +174,7 @@ def build_design(
         r_idx = np.flatnonzero(on)
         cols = np.array([col_of[(k, int(j), int(m))]
                          for j, m in zip(jbin[k, rows][on], level[k, rows][on])])
-        np.add.at(X, (r_idx, cols), w[k])
+        np.add.at(X, (r_idx, cols), w[k] if w.ndim == 1 else w[k, rows][on])
 
     col_cohort = np.empty(n, dtype=int)
     col_bin = np.empty(n, dtype=int)
@@ -406,6 +411,70 @@ def epsilon_from_bootstrap(design: BoundsDesign, c_hat: np.ndarray, days: np.nda
         "n_days": int(uniq.size), "n_boot": int(n_boot), "seed": int(seed),
         "percentile": float(percentile),
     }
+
+
+#: Monte Carlo seeds for the seed-robust reporting of eps (audit H1, docs/24). The
+#: pre-registered SEED is the first, so seed 42's run is always one of the R draws.
+MC_SEEDS = (SEED, *range(1, 20))
+BLOCKS = ("day", "week")
+
+
+def block_labels(days: np.ndarray, block: str = "day") -> np.ndarray:
+    """The resampling block of each row: its Berlin date ("day") or ISO week ("week")."""
+    d = np.asarray(days).astype(str)
+    if block == "day":
+        return d
+    if block != "week":
+        raise ValueError(f"unknown block {block!r}; known: {BLOCKS}")
+    from datetime import date
+    uniq, inv = np.unique(d, return_inverse=True)
+    lab = np.array([f"{y:04d}-W{w:02d}" for y, w, _ in
+                    (date.fromisoformat(u).isocalendar() for u in uniq)])
+    return lab[np.asarray(inv).ravel()]
+
+
+def epsilon_block_bootstrap(design: BoundsDesign, c_hat: np.ndarray, days: np.ndarray,
+                            r_hat: np.ndarray, n_boot: int = N_BOOT, seed: int = SEED,
+                            percentiles=(EPS_PERCENTILE,), block: str = "day") -> dict:
+    """`epsilon_from_bootstrap` with a choice of block and several percentiles of ONE draw set.
+
+    With `block="day"` and one percentile it returns exactly `epsilon_from_bootstrap`'s eps
+    (same rng, same draws; tested). `block="week"` resamples ISO weeks instead of days, the
+    sensitivity arm of audit H2. Nothing here changes the pre-registered eps.
+    """
+    resid = design.X @ r_hat - np.asarray(c_hat, dtype=float)
+    d = np.asarray(days)[design.rows] if np.asarray(days).size != design.n_rows else np.asarray(days)
+    lab = block_labels(d, block)
+    uniq, idx = np.unique(lab.astype(str), return_inverse=True)
+    sq = resid ** 2
+    per_sum = np.zeros(uniq.size)
+    per_n = np.zeros(uniq.size)
+    np.add.at(per_sum, idx, sq)
+    np.add.at(per_n, idx, 1.0)
+    rng = np.random.default_rng(seed)
+    draws = rng.integers(0, uniq.size, size=(n_boot, uniq.size))
+    rms = np.sqrt(per_sum[draws].sum(axis=1) / np.maximum(per_n[draws].sum(axis=1), 1.0))
+    return {"eps": {float(q): float(np.percentile(rms, q)) for q in percentiles},
+            "rms_point": float(np.sqrt(sq.mean())), "n_blocks": int(uniq.size),
+            "n_boot": int(n_boot), "seed": int(seed), "block": block}
+
+
+def mc_summary(values) -> dict:
+    """Median, min, max over Monte Carlo seeds, and the Monte Carlo standard errors.
+
+    `mc_sd` is the spread of a single-seed result (the MC error of the pre-registered
+    one-seed run); `mc_se_median` = 1.2533 * sd / sqrt(R) is the MC standard error of the
+    across-seed median that is reported (normal approximation).
+    """
+    v = np.asarray(values, dtype=float)
+    v = v[np.isfinite(v)]
+    if v.size == 0:
+        return {"median": float("nan"), "min": float("nan"), "max": float("nan"),
+                "mc_sd": float("nan"), "mc_se_median": float("nan"), "n_seeds": 0}
+    sd = float(v.std(ddof=1)) if v.size > 1 else float("nan")
+    return {"median": float(np.median(v)), "min": float(v.min()), "max": float(v.max()),
+            "mc_sd": sd, "mc_se_median": float(1.2533 * sd / np.sqrt(v.size)),
+            "n_seeds": int(v.size)}
 
 
 # ------------------------------------------------------------------- the functional
