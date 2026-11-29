@@ -90,13 +90,16 @@ MASKS = {"M0": "drop QHs with renewable redispatch R > 0 in any of the three are
 M1_SHARE = 0.01
 
 
-def redispatch_keep(panel: dict, mask: str) -> np.ndarray:
+def redispatch_keep(panel: dict, mask: str, redispatch_spread: str = "energy") -> np.ndarray:
     """True where a quarter-hour survives `mask`, aligned to the panel. R is the renewable
-    'reduzieren' series of `available_power.load_frames` (it includes solar and offshore)."""
+    'reduzieren' series of `available_power.load_frames` (it includes solar and offshore).
+    `redispatch_spread`: see `projection_and_redispatch.measure_mw`. docs/11b was run with
+    "stated_mean". M0 depends on it only through measures with a stated energy of 0 MWh
+    (spread at 0 MW under "energy"); M1 depends on R's level."""
     from src.method.available_power import load_frames
     if mask not in MASKS:
         raise ValueError(f"unknown mask {mask!r}; known: {sorted(MASKS)}")
-    frames = load_frames("quality-assured")
+    frames = load_frames("quality-assured", redispatch_spread)
     ts = pl.DataFrame({"ts_utc": panel["ts_utc"]})
     drop = np.zeros(ts.height, dtype=bool)
     for area in MASK_AREAS:
@@ -125,7 +128,8 @@ def learned_potential(panel: dict, oof: Path = LEARNED_OOF) -> np.ndarray:
 
 
 def run_v2(step: float = STEP, bmax: float = V2_BMAX, out: Path | None = None,
-           masks: tuple[str, ...] = (), potential: str = "H") -> Path:
+           masks: tuple[str, ...] = (), potential: str = "H",
+           redispatch_spread: str = "energy") -> Path:
     """V2 on the real full window. Defaults are the pre-registered grid and file; `step`,
     `bmax` and `out` exist for the post-hoc fine grid (docs/10), and `masks` for the redispatch
     sensitivity (docs/11); both write elsewhere and leave the default run unchanged."""
@@ -142,7 +146,7 @@ def run_v2(step: float = STEP, bmax: float = V2_BMAX, out: Path | None = None,
                  "keep": panel["keep"] & np.isfinite(a_hat) & (np.nan_to_num(a_hat) > 0)}
     OUT_DIR_REAL.mkdir(parents=True, exist_ok=True)
     arms = [(None, panel["keep"])] if not masks else [
-        (m, panel["keep"] & redispatch_keep(panel, m)) for m in masks]
+        (m, panel["keep"] & redispatch_keep(panel, m, redispatch_spread)) for m in masks]
     head = git_head()
     fh = writer = None
     try:
@@ -155,6 +159,7 @@ def run_v2(step: float = STEP, bmax: float = V2_BMAX, out: Path | None = None,
                               "v0_commit": V0_COMMIT, "git_head": head})
                     if mask is not None:
                         r["mask"] = mask
+                        r["redispatch_spread"] = redispatch_spread
                 if writer is None:
                     fh = open(out, "w", newline="", encoding="utf-8")
                     writer = csv.DictWriter(fh, fieldnames=list(rows[0]), lineterminator="\n")
