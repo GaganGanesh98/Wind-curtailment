@@ -1,0 +1,63 @@
+set,lam,bound,value,commit
+"B = 0, daily shares, median over 20 seeds (docs/24)",L1,lo,0.3040634889882207,fd93b0d
+"B = 0, daily shares, median over 20 seeds (docs/24)",L1,hi,0.505998499882897,fd93b0d
+"B = 0, daily shares, median over 20 seeds (docs/24)",L2,lo,0.5299263647706429,fd93b0d
+"B = 0, daily shares, median over 20 seeds (docs/24)",L2,hi,0.8530987711902448,fd93b0d
+"B = 0, daily shares, median over 20 seeds (docs/24)",L3,lo,0.000000000020636343478858186,fd93b0d
+"B = 0, daily shares, median over 20 seeds (docs/24)",L3,hi,0.5247084198731167,fd93b0d
+"B = 0, daily shares, median over 20 seeds (docs/24)",L4,lo,0.07775896642334446,fd93b0d
+"B = 0, daily shares, median over 20 seeds (docs/24)",L4,hi,0.9999999997332056,fd93b0d
+"B = 0, daily shares, median over 20 seeds (docs/24)",L6,lo,-0.9999999993030045,fd93b0d
+"B = 0, daily shares, median over 20 seeds (docs/24)",L6,hi,0.2665014349197199,fd93b0d
+"reading B, B = 0, median over 20 seeds (docs/26)",L1,lo,0.2782631925766312,fd93b0d
+"reading B, B = 0, median over 20 seeds (docs/26)",L1,hi,0.5382328701103786,fd93b0d
+"reading B, B = 0, median over 20 seeds (docs/26)",L2,lo,0.47984088448822476,fd93b0d
+"reading B, B = 0, median over 20 seeds (docs/26)",L2,hi,0.9071390996543984,fd93b0d
+"reading B, B = 0, median over 20 seeds (docs/26)",L3,lo,0.000000000007995731146024401,fd93b0d
+"reading B, B = 0, median over 20 seeds (docs/26)",L3,hi,0.6219676928236708,fd93b0d
+"reading B, B = 0, median over 20 seeds (docs/26)",L4,lo,0.00000000028747355515311626,fd93b0d
+"reading B, B = 0, median over 20 seeds (docs/26)",L4,hi,0.9999999999792674,fd93b0d
+"reading B, B = 0, median over 20 seeds (docs/26)",L6,lo,-0.9999999999925466,fd93b0d
+"reading B, B = 0, median over 20 seeds (docs/26)",L6,hi,0.4840042562411795,fd93b0d
+"reading B, current B, median over 20 seeds (docs/26)",L1,lo,0.24858397314150882,fd93b0d
+"reading B, current B, median over 20 seeds (docs/26)",L1,hi,0.5558041802763862,fd93b0d
+"reading B, current B, median over 20 seeds (docs/26)",L2,lo,0.4586833940507684,fd93b0d
+"reading B, current B, median over 20 seeds (docs/26)",L2,hi,0.9100195186439913,fd93b0d
+"reading B, current B, median over 20 seeds (docs/26)",L3,lo,0.000000000005431550674436454,fd93b0d
+"reading B, current B, median over 20 seeds (docs/26)",L3,hi,0.6428697018467986,fd93b0d
+"reading B, current B, median over 20 seeds (docs/26)",L4,lo,0.000000000004602954476195104,fd93b0d
+"reading B, current B, median over 20 seeds (docs/26)",L4,hi,0.9999999999864935,fd93b0d
+"reading B, current B, median over 20 seeds (docs/26)",L6,lo,-0.9999999999934618,fd93b0d
+"reading B, current B, median over 20 seeds (docs/26)",L6,hi,0.5701276483479566,fd93b0d
+"current model, B = 0, median over 20 seeds (docs/26)",L1,lo,0.3040634889882207,fd93b0d
+"current model, B = 0, median over 20 seeds (docs/26)",L1,hi,0.505998499882897,fd93b0d
+"current model, B = 0, median over 20 seeds (docs/26)",L2,lo,0.5299263647706429,fd93b0d
+"current model, B = 0, median over 20 seeds (docs/26)",L2,hi,0.8530987711902448,fd93b0d
+"current model, B = 0, median over 20 seeds (docs/26)",L3,lo,0.000000000020636343478858186,fd93b0d
+"current model, B = 0, median over 20 seeds (docs/26)",L3,hi,0.5247084198731167,fd93b0d
+"current model, B = 0, median over 20 seeds (docs/26)",L4,lo,0.07775896642334446,fd93b0d
+"current model, B = 0, median over 20 seeds (docs/26)",L4,hi,0.9999999997332056,fd93b0d
+"current model, B = 0, median over 20 seeds (docs/26)",L6,lo,-0.9999999993030045,fd93b0d
+"current model, B = 0, median over 20 seeds (docs/26)",L6,hi,0.2665014349197199,fd93b0d
+"current model, current B, median over 20 seeds (docs/26)",L1,lo,0.27542306308392445,fd93b0d
+"current model, current B, median over 20 seeds (docs/26)",L1,hi,0.5251417635149966,fd93b0d
+"current model, current B, median over 20 seeds (docs/26)",L2,lo,0.5106511019277449,fd93b0d
+"current model, current B, median over 20 seeds (docs/26)",L2,hi,0.858067875150319,fd93b0d
+"current model, current B, median over 20 seeds (docs/26)",L3,lo,0.000000000008749846816704978,fd93b0d
+"current model, current B, median over 20 seeds (docs/26)",L3,hi,0.5428809135147576,fd93b0d
+"current model, current B, median over 20 seeds (docs/26)",L4,lo,0.000000000022221234385166245,fd93b0d
+"current model, current B, median over 20 seeds (docs/26)",L4,hi,0.9999999999937454,fd93b0d
+"current model, current B, median over 20 seeds (docs/26)",L6,lo,-0.9999999999854698,fd93b0d
+"current model, current B, median over 20 seeds (docs/26)",L6,hi,0.3793991022802085,fd93b0d
+"verdict at the current B, reading B (docs/06b)",L1,verdict,fails,fd93b0d
+"breakdown, reading B",L1,breakdown,0.00,fd93b0d
+"breakdown range over seeds, reading B",L1,range,0.00 to 0.00,fd93b0d
+"verdict at the current B, reading B (docs/06b)",L2,verdict,fails,fd93b0d
+"breakdown, reading B",L2,breakdown,0.00,fd93b0d
+"breakdown range over seeds, reading B",L2,range,0.00 to 0.00,fd93b0d
+"verdict at the current B, reading B (docs/06b)",L3,verdict,stands,fd93b0d
+"breakdown, reading B",L3,breakdown,> 0.15,fd93b0d
+"breakdown range over seeds, reading B",L3,range,> 0.15 to > 0.15,fd93b0d
+"verdict at the current B, reading B (docs/06b)",L6,verdict,fails,fd93b0d
+"breakdown, reading B",L6,breakdown,0.01,fd93b0d
+"breakdown range over seeds, reading B",L6,range,0.01 to 0.02,fd93b0d

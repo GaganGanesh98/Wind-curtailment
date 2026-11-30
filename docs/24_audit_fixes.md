@@ -152,46 +152,120 @@ static shares.
 |---|---|---|
 | 2025-10-01 | 3.9% | 18.6% |
 | 2025-12-31 | 6.4% | 18.0% |
-| 2026-01-01 | 6.4% | 20.8% |
-| 2026-04-01 | 8.0% | 20.2% |
+| 2026-01-01 | 6.4% | 20.9% |
+| 2026-04-01 | 7.9% | 20.2% |
 | 2026-09-30 | 11.9% | 19.0% |
 | static snapshot (2026-10-31), the pre-registered run | 12.5% | 18.9% |
 
 - Decommissioned units (status 38) now counted while they operated: 3,168 units, 3,753.1 MW nationally, of which 707 were decommissioned on or after 2025-10-01. Their control area is the federal-state proxy for 2,894 units (3,385.0 MW).
 - Temporarily shut down units (status 37, no date), left out as in the snapshot: 87 units, 44.7 MW.
-- The 2005 vintage leaves support on 2026-01-01: three-area out-of-support capacity rises by 1,119.6 MW overnight. In the static run it was out of support for the whole window.
+- The 2005 vintage leaves support on 2026-01-01: three-area out-of-support capacity rises by 1,122.2 MW overnight. In the static run it was out of support for the whole window.
 <!-- /generated -->
 
 Decommissioned units whose control area came from their federal state, by state (added
 29 Nov 2026; `artifacts/audit_fixes/decommissioned_state_proxy_by_state.csv`). A state is flagged as
 served by more than one TSO when the register's own grid-connection data put its operating units in
-more than one control area:
+more than one control area. This replaces the ingest's hand-written list of split states, which
+missed Nordrhein-Westfalen, Sachsen-Anhalt and Thüringen (`ingest_mastr.split_states`). The table
+shows the units before the re-assignment below:
 
 <!-- generated:audit_shares_proxy_by_state -->
-| federal state | proxy control area | units | MW | of which decommissioned on or after 2025-10-01: units / MW | control areas of the state's operating units in the register | operating capacity in the proxy's control area | served by more than one TSO | in the ingest's SPLIT_STATES list |
-|---|---|---|---|---|---|---|---|---|
-| Niedersachsen | TenneT | 698 | 983.9 | 154 / 243.8 | 3 (50Hertz, Amprion, TenneT) | 89.0% | **yes** | yes |
-| Schleswig-Holstein | TenneT | 525 | 662.4 | 46 / 47.7 | 1 (TenneT) | 100.0% | no | no |
-| Nordrhein-Westfalen | Amprion | 465 | 478.7 | 60 / 60.0 | 2 (Amprion, TenneT) | 79.9% | **yes** | no |
-| Sachsen-Anhalt | 50Hertz | 378 | 441.9 | 101 / 128.2 | 2 (50Hertz, TenneT) | 99.2% | **yes** | no |
-| Brandenburg | 50Hertz | 248 | 267.2 | 38 / 45.5 | 1 (50Hertz) | 100.0% | no | no |
-| Rheinland-Pfalz | Amprion | 110 | 159.8 | 21 / 31.1 | 1 (Amprion) | 100.0% | no | no |
-| Mecklenburg-Vorpommern | 50Hertz | 133 | 117.1 | 34 / 30.1 | 1 (50Hertz) | 100.0% | no | no |
-| Thueringen | 50Hertz | 70 | 92.6 | 16 / 18.6 | 2 (50Hertz, TenneT) | 97.6% | **yes** | no |
-| Sachsen | 50Hertz | 73 | 47.0 | 9 / 5.6 | 1 (50Hertz) | 100.0% | no | no |
-| Baden-Wuerttemberg | TransnetBW | 53 | 46.8 | 7 / 6.0 | 3 (Amprion, TenneT, TransnetBW) | 98.7% | **yes** | yes |
-| Hessen | TenneT | 58 | 38.4 | 15 / 11.3 | 2 (Amprion, TenneT) | 85.2% | **yes** | yes |
-| Bremen | TenneT | 9 | 17.6 | 6 / 12.0 | 1 (TenneT) | 100.0% | no | no |
-| Saarland | Amprion | 9 | 14.2 | 1 / 2.0 | 1 (Amprion) | 100.0% | no | no |
-| Bayern | TenneT | 56 | 13.5 | 10 / 1.5 | 4 (50Hertz, Amprion, TenneT, TransnetBW) | 89.3% | **yes** | yes |
-| Hamburg | 50Hertz | 7 | 3.8 | 3 / 1.8 | 1 (50Hertz) | 100.0% | no | no |
-| Berlin | 50Hertz | 2 | 0.0 | 0 / 0.0 | 1 (50Hertz) | 100.0% | no | no |
-| total |  | 2,894 | 3,385.0 | 521 / 645.4 |  |  |  |  |
+| federal state | proxy control area | units | MW | of which decommissioned on or after 2025-10-01: units / MW | control areas of the state's operating units in the register | operating capacity in the proxy's control area | served by more than one TSO |
+|---|---|---|---|---|---|---|---|
+| Niedersachsen | TenneT | 698 | 983.9 | 154 / 243.8 | 3 (50Hertz, Amprion, TenneT) | 89.0% | **yes** |
+| Schleswig-Holstein | TenneT | 525 | 662.4 | 46 / 47.7 | 1 (TenneT) | 100.0% | no |
+| Nordrhein-Westfalen | Amprion | 465 | 478.7 | 60 / 60.0 | 2 (Amprion, TenneT) | 79.9% | **yes** |
+| Sachsen-Anhalt | 50Hertz | 378 | 441.9 | 101 / 128.2 | 2 (50Hertz, TenneT) | 99.2% | **yes** |
+| Brandenburg | 50Hertz | 248 | 267.2 | 38 / 45.5 | 1 (50Hertz) | 100.0% | no |
+| Rheinland-Pfalz | Amprion | 110 | 159.8 | 21 / 31.1 | 1 (Amprion) | 100.0% | no |
+| Mecklenburg-Vorpommern | 50Hertz | 133 | 117.1 | 34 / 30.1 | 1 (50Hertz) | 100.0% | no |
+| Thueringen | 50Hertz | 70 | 92.6 | 16 / 18.6 | 2 (50Hertz, TenneT) | 97.6% | **yes** |
+| Sachsen | 50Hertz | 73 | 47.0 | 9 / 5.6 | 1 (50Hertz) | 100.0% | no |
+| Baden-Wuerttemberg | TransnetBW | 53 | 46.8 | 7 / 6.0 | 3 (Amprion, TenneT, TransnetBW) | 98.7% | **yes** |
+| Hessen | TenneT | 58 | 38.4 | 15 / 11.3 | 2 (Amprion, TenneT) | 85.2% | **yes** |
+| Bremen | TenneT | 9 | 17.6 | 6 / 12.0 | 1 (TenneT) | 100.0% | no |
+| Saarland | Amprion | 9 | 14.2 | 1 / 2.0 | 1 (Amprion) | 100.0% | no |
+| Bayern | TenneT | 56 | 13.5 | 10 / 1.5 | 4 (50Hertz, Amprion, TenneT, TransnetBW) | 89.3% | **yes** |
+| Hamburg | 50Hertz | 7 | 3.8 | 3 / 1.8 | 1 (50Hertz) | 100.0% | no |
+| Berlin | 50Hertz | 2 | 0.0 | 0 / 0.0 | 1 (50Hertz) | 100.0% | no |
+| total |  | 2,894 | 3,385.0 | 521 / 645.4 |  |  |  |
 
-States served by more than one TSO hold 1,778 of these units (2,095.8 MW); for them the proxy can put a unit in the wrong control area. The ingest's hand-written SPLIT_STATES list and the register disagree for 3 of these states; the register is the better guide.
+States served by more than one TSO hold 1,778 of these units (2,095.8 MW). Each of them is now split across its state's control areas by the register's capacity shares (table below); the units in the other states keep the proxy, which the register confirms there.
 <!-- /generated -->
 
-Experiment 3 at B = 0, old (static) against new (daily):
+**Re-assignment of the split-state units (30 Nov 2026).** Each decommissioned unit known only
+by a state that the register shows to be served by more than one TSO is now split across that
+state's control areas in proportion to the state's register-mapped operating capacity
+(`cohort_shares_daily.allocate_by_register`; `artifacts/audit_fixes/decommissioned_state_allocation.csv`).
+Units in single-TSO states keep the proxy, which the register confirms there. Operating units the
+register does not map (on the proxy in the snapshot itself) are not re-assigned; they enter the
+static and the daily shares alike.
+
+<!-- generated:audit_shares_state_allocation -->
+| federal state | control area | register capacity share | MW on the proxy | MW after allocation | change |
+|---|---|---|---|---|---|
+| Baden-Wuerttemberg | Amprion | 0.09% | 0.0 | 0.0 | +0.0 |
+| Baden-Wuerttemberg | TenneT | 1.24% | 0.0 | 0.6 | +0.6 |
+| Baden-Wuerttemberg | TransnetBW | 98.67% | 46.8 | 46.1 | -0.6 |
+| Bayern | 50Hertz | 0.16% | 0.0 | 0.0 | +0.0 |
+| Bayern | Amprion | 7.74% | 0.0 | 1.0 | +1.0 |
+| Bayern | TenneT | 89.31% | 13.5 | 12.1 | -1.4 |
+| Bayern | TransnetBW | 2.79% | 0.0 | 0.4 | +0.4 |
+| Hessen | Amprion | 14.83% | 0.0 | 5.7 | +5.7 |
+| Hessen | TenneT | 85.17% | 38.4 | 32.7 | -5.7 |
+| Niedersachsen | 50Hertz | 0.21% | 0.0 | 2.0 | +2.0 |
+| Niedersachsen | Amprion | 10.79% | 0.0 | 106.2 | +106.2 |
+| Niedersachsen | TenneT | 89.00% | 983.9 | 875.6 | -108.2 |
+| Nordrhein-Westfalen | Amprion | 79.92% | 478.7 | 382.6 | -96.1 |
+| Nordrhein-Westfalen | TenneT | 20.08% | 0.0 | 96.1 | +96.1 |
+| Sachsen-Anhalt | 50Hertz | 99.23% | 441.9 | 438.5 | -3.4 |
+| Sachsen-Anhalt | TenneT | 0.77% | 0.0 | 3.4 | +3.4 |
+| Thueringen | 50Hertz | 97.65% | 92.6 | 90.4 | -2.2 |
+| Thueringen | TenneT | 2.35% | 0.0 | 2.2 | +2.2 |
+
+217.7 MW of decommissioned capacity changes control area in total (50Hertz -3.5, Amprion +16.8, TenneT -13.1, TransnetBW -0.2 MW, over the units' whole operating lives; only the days a unit was still operating inside the window enter the shares).
+<!-- /generated -->
+
+How far the day-varying-share results move under the re-assignment (before:
+`artifacts/audit_fixes/split_state_old.csv`, read from commit `fd93b0d`; after: the current
+artifacts; `src/experiments/split_state_fix.py`):
+
+<!-- generated:split_state_movement -->
+| set | functional | before the fix | after | largest bound change |
+|---|---|---|---|---|
+| B = 0, daily shares, median over 20 seeds (docs/24) | λ₁ | [0.304, 0.506] | [0.304, 0.506] | 0.0000 |
+| B = 0, daily shares, median over 20 seeds (docs/24) | λ₂ | [0.530, 0.853] | [0.530, 0.853] | 0.0000 |
+| B = 0, daily shares, median over 20 seeds (docs/24) | λ₃ | [0.000, 0.525] | [0.000, 0.525] | 0.0001 |
+| B = 0, daily shares, median over 20 seeds (docs/24) | λ₄ | [0.078, 1.000] | [0.078, 1.000] | 0.0002 |
+| B = 0, daily shares, median over 20 seeds (docs/24) | λ₆ | [-1.000, 0.267] | [-1.000, 0.267] | 0.0003 |
+| reading B, B = 0, median over 20 seeds (docs/26) | λ₁ | [0.278, 0.538] | [0.278, 0.538] | 0.0000 |
+| reading B, B = 0, median over 20 seeds (docs/26) | λ₂ | [0.480, 0.907] | [0.480, 0.907] | 0.0000 |
+| reading B, B = 0, median over 20 seeds (docs/26) | λ₃ | [0.000, 0.622] | [0.000, 0.622] | 0.0001 |
+| reading B, B = 0, median over 20 seeds (docs/26) | λ₄ | [0.000, 1.000] | [0.000, 1.000] | 0.0000 |
+| reading B, B = 0, median over 20 seeds (docs/26) | λ₆ | [-1.000, 0.484] | [-1.000, 0.484] | 0.0002 |
+| reading B, current B, median over 20 seeds (docs/26) | λ₁ | [0.249, 0.556] | [0.249, 0.556] | 0.0000 |
+| reading B, current B, median over 20 seeds (docs/26) | λ₂ | [0.459, 0.910] | [0.459, 0.910] | 0.0000 |
+| reading B, current B, median over 20 seeds (docs/26) | λ₃ | [0.000, 0.643] | [0.000, 0.643] | 0.0000 |
+| reading B, current B, median over 20 seeds (docs/26) | λ₄ | [0.000, 1.000] | [0.000, 1.000] | 0.0000 |
+| reading B, current B, median over 20 seeds (docs/26) | λ₆ | [-1.000, 0.570] | [-1.000, 0.570] | 0.0001 |
+| current model, B = 0, median over 20 seeds (docs/26) | λ₁ | [0.304, 0.506] | [0.304, 0.506] | 0.0000 |
+| current model, B = 0, median over 20 seeds (docs/26) | λ₂ | [0.530, 0.853] | [0.530, 0.853] | 0.0000 |
+| current model, B = 0, median over 20 seeds (docs/26) | λ₃ | [0.000, 0.525] | [0.000, 0.525] | 0.0001 |
+| current model, B = 0, median over 20 seeds (docs/26) | λ₄ | [0.078, 1.000] | [0.078, 1.000] | 0.0002 |
+| current model, B = 0, median over 20 seeds (docs/26) | λ₆ | [-1.000, 0.267] | [-1.000, 0.267] | 0.0003 |
+| current model, current B, median over 20 seeds (docs/26) | λ₁ | [0.275, 0.525] | [0.275, 0.525] | 0.0000 |
+| current model, current B, median over 20 seeds (docs/26) | λ₂ | [0.511, 0.858] | [0.511, 0.858] | 0.0000 |
+| current model, current B, median over 20 seeds (docs/26) | λ₃ | [0.000, 0.543] | [0.000, 0.543] | 0.0000 |
+| current model, current B, median over 20 seeds (docs/26) | λ₄ | [0.000, 1.000] | [0.000, 1.000] | 0.0000 |
+| current model, current B, median over 20 seeds (docs/26) | λ₆ | [-1.000, 0.379] | [-1.000, 0.380] | 0.0002 |
+<!-- /generated -->
+
+<!-- generated:split_state_note -->
+- **Largest change of any interval bound, per functional, over every set above:** λ₁ 0.0000, λ₂ 0.0000, λ₃ 0.0001, λ₄ 0.0002, λ₆ 0.0003.
+- **Verdicts and breakdowns at the current B (reading B, 20 seeds): unchanged** (λ₁ fails, λ₂ fails, λ₃ stands, λ₆ fails).
+<!-- /generated -->
+
+Experiment 3 at B = 0, old (static) against new (daily, after the re-assignment):
 
 <!-- generated:audit_shares_b0 -->
 | functional, B = 0 | old: static shares, seed 42 | new: daily shares, seed 42 | old, median over seeds | new, median over seeds | new, min–max over seeds (lower / upper) |
@@ -199,7 +273,7 @@ Experiment 3 at B = 0, old (static) against new (daily):
 | λ₁ | [0.300, 0.508] | [0.303, 0.507] | [0.300, 0.508] | [0.304, 0.506] | [0.302, 0.306] / [0.504, 0.508] |
 | λ₂ | [0.525, 0.860] | [0.529, 0.854] | [0.526, 0.859] | [0.530, 0.853] | [0.527, 0.534] / [0.849, 0.857] |
 | λ₃ | [0.000, 0.579] | [0.000, 0.527] | [0.000, 0.578] | [0.000, 0.525] | [0.000, 0.000] / [0.518, 0.531] |
-| λ₄ | [0.002, 0.996] | [0.074, 1.000] | [0.002, 0.996] | [0.078, 1.000] | [0.068, 0.089] / [1.000, 1.000] |
+| λ₄ | [0.002, 0.996] | [0.074, 1.000] | [0.002, 0.996] | [0.078, 1.000] | [0.067, 0.089] / [1.000, 1.000] |
 | λ₆ | [-0.967, 0.398] | [-1.000, 0.272] | [-0.966, 0.396] | [-1.000, 0.267] | [-1.000, -1.000] / [0.251, 0.281] |
 <!-- /generated -->
 
@@ -245,7 +319,7 @@ The two bit-for-bit tests the audit saw fail on Linux by one ulp pass unchanged 
 were not loosened. New tests: `tests/test_audit_redispatch_units.py`,
 `tests/test_audit_seed_noise.py`, `tests/test_audit_daily_shares.py`,
 `tests/test_audit_direct_estimator.py`, `tests/test_audit_rq1_label.py`,
-`tests/test_spread_correction.py`.
+`tests/test_spread_correction.py`, `tests/test_split_state_fix.py`.
 
 ## 9. Legacy-spread pin removed (claude/52 item 1)
 

@@ -329,6 +329,10 @@ TABLES = {"available_power_anchors": available_power_anchors,
           "spread_correction_exp4_note": lambda: _sc().exp4_note(),
           "spread_correction_cnn_note": lambda: _sc().cnn_note(),
           "spread_correction_q0b": lambda: _sc().q0b_table(),
+          "split_state_movement": lambda: __import__("src.experiments.split_state_fix",
+                                                     fromlist=["table"]).table(),
+          "split_state_note": lambda: __import__("src.experiments.split_state_fix",
+                                                 fromlist=["note"]).note(),
           "exp4_cnn_trace": lambda: _lp().trace_table(),
           "exp4_cnn_trace_note": lambda: _lp().trace_note(),
           "exp4_criteria_step3": lambda: _lp().criteria(("L1", "L2", "N1")),
@@ -364,7 +368,7 @@ TABLES = {"available_power_anchors": available_power_anchors,
           **{k: (lambda k=k: _af().TABLES[k]()) for k in (
               "audit_redispatch", "audit_seeds_mc", "audit_seeds_b0", "audit_seeds_breakdowns",
               "audit_eps_table", "audit_shares_values", "audit_shares_b0", "audit_direct",
-              "audit_shares_proxy_by_state",
+              "audit_shares_proxy_by_state", "audit_shares_state_allocation",
               "audit_rq1")}}
 
 

@@ -94,7 +94,7 @@ configuration is reported beside it, and so is the model before this analysis.
 | current model, daily shares, 20 seeds | λ₁ informative (width < 0.25) | [0.304, 0.506] holds, 20/20 seeds | [0.275, 0.525] holds, 13/20 seeds | 0.05 (0.04 to 0.05, seed-unstable) |
 | current model, daily shares, 20 seeds | λ₂ ≥ 0.50 | [0.530, 0.853] holds, 20/20 seeds | [0.511, 0.858] holds, 20/20 seeds | 0.07 (0.06 to 0.08, seed-unstable) |
 | current model, daily shares, 20 seeds | λ₃ ≤ 0.75 | [0.000, 0.525] holds, 20/20 seeds | [0.000, 0.543] holds, 20/20 seeds | > 0.15 (> 0.15 to > 0.15, stable) |
-| current model, daily shares, 20 seeds | λ₆ ≤ 0.50 | [-1.000, 0.267] holds, 20/20 seeds | [-1.000, 0.379] holds, 20/20 seeds | 0.10 (0.10 to 0.12, seed-unstable) |
+| current model, daily shares, 20 seeds | λ₆ ≤ 0.50 | [-1.000, 0.267] holds, 20/20 seeds | [-1.000, 0.380] holds, 20/20 seeds | 0.10 (0.10 to 0.12, seed-unstable) |
 | current model, static shares, seed 42 | λ₁ informative (width < 0.25) | [0.300, 0.508] holds | [0.272, 0.527] fails | 0.04 |
 | current model, static shares, seed 42 | λ₂ ≥ 0.50 | [0.525, 0.860] holds | [0.506, 0.865] holds | 0.06 |
 | current model, static shares, seed 42 | λ₃ ≤ 0.75 | [0.000, 0.579] holds | [0.000, 0.600] holds | > 0.15 |
@@ -123,7 +123,7 @@ each value rounded up to the 0.01 grid. Pre-registered for the current model:
 | configuration | budget | reading | interval (median over seeds) | verdict |
 |---|---|---|---|---|
 | current model, daily shares, 20 seeds | b_hat_H trimmed point = 0.2569 → B = 0.26 | λ₁ informative (width < 0.25) | [0.099, 0.611] | fails (0/20 seeds) |
-| current model, daily shares, 20 seeds | b_hat_H trimmed point = 0.2569 → B = 0.26 | λ₂ ≥ 0.50 | [0.387, 0.881] | fails (0/20 seeds) |
+| current model, daily shares, 20 seeds | b_hat_H trimmed point = 0.2569 → B = 0.26 | λ₂ ≥ 0.50 | [0.388, 0.881] | fails (0/20 seeds) |
 | current model, daily shares, 20 seeds | b_hat_H trimmed point = 0.2569 → B = 0.26 | λ₃ ≤ 0.75 | [0.000, 0.683] | holds (20/20 seeds) |
 | current model, daily shares, 20 seeds | b_hat_H trimmed point = 0.2569 → B = 0.26 | λ₆ ≤ 0.50 | [-1.000, 0.683] | fails (0/20 seeds) |
 | current model, daily shares, 20 seeds | b_hat_H trimmed upper CI = 0.3016 → B = 0.31 | λ₁ informative (width < 0.25) | [0.058, 0.628] | fails (0/20 seeds) |
@@ -168,16 +168,16 @@ Reported as extras; none of them changes a verdict.
 | reading B, daily shares, 20 seeds | b_hat_H trimmed point = 0.2569 → B = 0.26 | λ₆ ≤ 0.50 | [-1.000, 0.776] | fails (0/20 seeds) |
 | reading B, daily shares, 20 seeds | b_hat_H trimmed upper CI = 0.3016 → B = 0.31 | λ₁ informative (width < 0.25) | [0.026, 0.646] | fails (0/20 seeds) |
 | reading B, daily shares, 20 seeds | b_hat_H trimmed upper CI = 0.3016 → B = 0.31 | λ₂ ≥ 0.50 | [0.278, 0.924] | fails (0/20 seeds) |
-| reading B, daily shares, 20 seeds | b_hat_H trimmed upper CI = 0.3016 → B = 0.31 | λ₃ ≤ 0.75 | [0.000, 0.794] | fails (0/20 seeds) |
-| reading B, daily shares, 20 seeds | b_hat_H trimmed upper CI = 0.3016 → B = 0.31 | λ₆ ≤ 0.50 | [-1.000, 0.794] | fails (0/20 seeds) |
+| reading B, daily shares, 20 seeds | b_hat_H trimmed upper CI = 0.3016 → B = 0.31 | λ₃ ≤ 0.75 | [0.000, 0.795] | fails (0/20 seeds) |
+| reading B, daily shares, 20 seeds | b_hat_H trimmed upper CI = 0.3016 → B = 0.31 | λ₆ ≤ 0.50 | [-1.000, 0.795] | fails (0/20 seeds) |
 | reading B, daily shares, 20 seeds | b_hat_H untrimmed point = 0.2638 → B = 0.27 | λ₁ informative (width < 0.25) | [0.063, 0.636] | fails (0/20 seeds) |
 | reading B, daily shares, 20 seeds | b_hat_H untrimmed point = 0.2638 → B = 0.27 | λ₂ ≥ 0.50 | [0.326, 0.922] | fails (0/20 seeds) |
-| reading B, daily shares, 20 seeds | b_hat_H untrimmed point = 0.2638 → B = 0.27 | λ₃ ≤ 0.75 | [0.000, 0.784] | fails (0/20 seeds) |
+| reading B, daily shares, 20 seeds | b_hat_H untrimmed point = 0.2638 → B = 0.27 | λ₃ ≤ 0.75 | [0.000, 0.785] | fails (0/20 seeds) |
 | reading B, daily shares, 20 seeds | b_hat_H untrimmed point = 0.2638 → B = 0.27 | λ₆ ≤ 0.50 | [-1.000, 0.784] | fails (0/20 seeds) |
 | reading B, daily shares, 20 seeds | b_hat_H untrimmed upper CI = 0.3086 → B = 0.31 | λ₁ informative (width < 0.25) | [0.026, 0.646] | fails (0/20 seeds) |
 | reading B, daily shares, 20 seeds | b_hat_H untrimmed upper CI = 0.3086 → B = 0.31 | λ₂ ≥ 0.50 | [0.278, 0.924] | fails (0/20 seeds) |
-| reading B, daily shares, 20 seeds | b_hat_H untrimmed upper CI = 0.3086 → B = 0.31 | λ₃ ≤ 0.75 | [0.000, 0.794] | fails (0/20 seeds) |
-| reading B, daily shares, 20 seeds | b_hat_H untrimmed upper CI = 0.3086 → B = 0.31 | λ₆ ≤ 0.50 | [-1.000, 0.794] | fails (0/20 seeds) |
+| reading B, daily shares, 20 seeds | b_hat_H untrimmed upper CI = 0.3086 → B = 0.31 | λ₃ ≤ 0.75 | [0.000, 0.795] | fails (0/20 seeds) |
+| reading B, daily shares, 20 seeds | b_hat_H untrimmed upper CI = 0.3086 → B = 0.31 | λ₆ ≤ 0.50 | [-1.000, 0.795] | fails (0/20 seeds) |
 <!-- /generated -->
 
 **Reading A at B_A** (the branch not selected; current model, B_A rounded up to the grid):

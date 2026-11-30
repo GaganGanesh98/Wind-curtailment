@@ -77,7 +77,7 @@ def test_post_feb2025_share_against_a_direct_count(day):
     """Unit by unit with cohort_of itself, no vectorisation: present units in the three areas
     on `day`, capacity of those in post_feb2025_qh over the total."""
     d = date.fromisoformat(day)
-    fleet = csd.load_fleet()
+    fleet = csd.allocate_by_register(csd.load_fleet())
     tot = num = 0.0
     for r in fleet.iter_rows(named=True):
         if r["EinheitBetriebsstatus"] not in ("35", "38") or r["control_area"] not in THREE:
@@ -141,3 +141,76 @@ def test_state_proxy_table_reproduces():
     assert got.select(["state", "units", "n_tsos_in_register"]).equals(
         ref.select(["state", "units", "n_tsos_in_register"]).cast(got.select(["state", "units", "n_tsos_in_register"]).schema))
     assert got["mw"].to_list() == pytest.approx(ref["mw"].to_list(), abs=1e-9)
+
+
+# ------------------------------------------------- split states from the register (step 3)
+
+def _reg(rows):
+    return pl.DataFrame(rows, schema={"Bundesland": pl.String, "control_area": pl.String,
+                                      "control_area_is_proxy": pl.Boolean, "net_kw": pl.Float64},
+                        orient="row")
+
+
+def test_register_shares_and_split_states():
+    from src.method.ingest_mastr import register_tso_shares, split_states
+    u = _reg([("A", "TenneT", False, 300.0), ("A", "Amprion", False, 100.0),
+              ("A", "TenneT", True, 999.0),                      # proxy rows do not count
+              ("B", "50Hertz", False, 50.0)])
+    sh = register_tso_shares(u)
+    got = {(r["Bundesland"], r["control_area"]): r["share"] for r in sh.iter_rows(named=True)}
+    assert got == {("A", "TenneT"): 0.75, ("A", "Amprion"): 0.25, ("B", "50Hertz"): 1.0}
+    assert split_states(sh) == {"A"}
+
+
+def test_no_hand_written_split_list():
+    from src.method import ingest_mastr
+    assert not hasattr(ingest_mastr, "SPLIT_STATES")
+    src = (csd.REPO_ROOT / "src/method/ingest_mastr.py").read_text(encoding="utf-8")
+    assert "Brandenburg, Lower Saxony and Hesse" not in src
+
+
+def _units(rows):
+    return pl.DataFrame(rows, schema={"EinheitMastrNummer": pl.String, "EinheitBetriebsstatus": pl.String,
+                                      "net_kw": pl.Float64, "control_area": pl.String,
+                                      "control_area_source": pl.String, "Bundesland": pl.String},
+                        orient="row")
+
+
+def test_allocation_splits_only_decommissioned_proxy_units_and_keeps_kw():
+    shares = pl.DataFrame({"Bundesland": ["A", "A", "B"], "control_area": ["TenneT", "Amprion", "50Hertz"],
+                           "share": [0.75, 0.25, 1.0]})
+    f = _units([("u1", "38", 1000.0, "TenneT", "state proxy", "A"),     # split 750 / 250
+                ("u2", "38", 400.0, "50Hertz", "state proxy", "B"),     # one TSO: unchanged
+                ("u3", "35", 800.0, "TenneT", "snapshot", "A"),         # operating: unchanged
+                ("u4", "38", 200.0, "TenneT", "lokation", "A"),         # register-mapped: unchanged
+                ("u5", "38", 100.0, "Amprion", "state proxy", "C")])    # no register data: proxy
+    a = csd.allocate_by_register(f, shares)
+    assert a["net_kw"].sum() == pytest.approx(f["net_kw"].sum())
+    u1 = {r["control_area"]: r["net_kw"] for r in a.filter(pl.col("EinheitMastrNummer") == "u1").iter_rows(named=True)}
+    assert u1 == {"TenneT": 750.0, "Amprion": 250.0}
+    assert a.filter(pl.col("EinheitMastrNummer") == "u2").select(["net_kw", "control_area"]).rows() == [(400.0, "50Hertz")]
+    for u in ("u3", "u4", "u5"):
+        assert a.filter(pl.col("EinheitMastrNummer") == u).drop("control_area_source").equals(
+            f.filter(pl.col("EinheitMastrNummer") == u).drop("control_area_source"))
+    assert set(a.filter(pl.col("EinheitMastrNummer").is_in(["u1", "u2"]))["control_area_source"]) == {csd.ALLOCATED}
+
+
+def test_committed_allocation_preserves_each_states_capacity():
+    t = pl.read_csv(csd.STATE_ALLOCATION, schema_overrides={"Bundesland": pl.String})
+    per = t.group_by("Bundesland").agg(pl.col("mw_proxy").sum(), pl.col("mw_allocated").sum())
+    assert ((per["mw_proxy"] - per["mw_allocated"]).abs() < 1e-6).all()
+    pb = pl.read_csv(csd.PROXY_BY_STATE, schema_overrides={"Bundesland": pl.String})
+    flagged = set(pb.filter(pl.col("served_by_more_than_one_tso"))["Bundesland"].to_list())
+    assert set(t.filter(pl.col("served_by_more_than_one_tso"))["Bundesland"].to_list()) == flagged
+    assert int(pb.filter(pl.col("served_by_more_than_one_tso"))["units"].sum()) == 1778
+    single = t.filter(~pl.col("served_by_more_than_one_tso"))
+    assert ((single["mw_allocated"] - single["mw_proxy"]).abs() < 1e-6).all()
+
+
+@pytest.mark.needs_data(RAW, "data/processed/mastr_wind_2026-10-31.parquet")
+def test_committed_allocation_reproduces():
+    got = csd.state_allocation(csd.load_fleet())
+    ref = pl.read_csv(csd.STATE_ALLOCATION, schema_overrides={"Bundesland": pl.String})
+    assert got["mw_allocated"].to_list() == pytest.approx(ref["mw_allocated"].to_list(), abs=1e-9)
+    assert got.select(["Bundesland", "control_area", "units"]).rows() == ref.select(
+        ["Bundesland", "control_area", "units"]).rows()
