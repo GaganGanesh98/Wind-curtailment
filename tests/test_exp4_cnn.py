@@ -150,3 +150,28 @@ def test_figure_14_data_matches_the_trace():
     committed = pl.read_csv(ROOT / "figures" / "14_exp4_n1_loss_curves_data.csv")
     fresh = pl.read_csv(mf.cnn_trace_data().write_csv().encode())
     assert fresh.equals(committed)
+
+
+@need_trace
+def test_limitations_line_counts_unstable_fits_out_of_all_fits():
+    """The limitations line says 'all N' only when every fit is unstable, else 'k of N'."""
+    from src.method.learned_potential import report
+    s = pl.read_csv(report.TRACE_SUMMARY)
+    k, n = int((s["pattern"] == "unstable").sum()), s.height
+    want = f"unstable** in all {n} fits" if k == n else f"unstable** in {k} of {n} fits"
+    assert want in report.limitations_text()
+
+
+def test_cnn_grid_edge_note_names_the_corner(monkeypatch, tmp_path):
+    """Lower corner -> smallest, upper corner -> largest (the corrected spread chose 3 x 32)."""
+    from src.method.learned_potential import report
+    for (lay, chn), word in (((2, 16), "smallest"), ((3, 32), "largest")):
+        d = tmp_path / f"{lay}_{chn}"
+        d.mkdir()
+        pl.DataFrame({"layers": [lay], "channels": [chn], "chosen": [True]}).write_csv(d / "cnn_selection.csv")
+        monkeypatch.setattr(report, "ART", d)
+        assert f"the {word} configuration in the pre-registered grid" in report.cnn_selection_note()
+    monkeypatch.undo()
+    r = pl.read_csv(ART / "cnn_selection.csv").filter(pl.col("chosen"))
+    assert (r["layers"][0], r["channels"][0]) == (3, 32)
+    assert "largest configuration" in report.cnn_selection_note()
