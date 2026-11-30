@@ -89,3 +89,24 @@ def test_amendment1_units_above_ten_percent_unchanged():
     new = pl.read_csv(sc.REPO / sc.E4 / "domain_overlap.csv")
     above = lambda d: set(d.filter(pl.col("share_no_overlap") > 0.10)["unit"].to_list())   # noqa: E731
     assert above(old) == above(new) == {"50Hertz", "pooled area rows"}
+
+
+def test_amendment1_rule_on_both_sets_of_counts():
+    """docs/12: the step-1 rule gives the same failed units on the step-1 and regenerated counts,
+    the step-1 counts are the ones Amendment 1 was written from (0928c90), and the target totals
+    did not change."""
+    old, new = sc.old_values(), sc.values()
+    assert sc.amendment1_failed(old) == sc.amendment1_failed(new) == ["50Hertz", "pooled area rows"]
+    assert [int(old[f"target quarter-hours without overlap (Amendment 1), {u}"]) for u in sc.AM1_UNITS] \
+        == [527, 136, 44, 707, 55]
+    for u in sc.AM1_UNITS:
+        assert int(old[f"target quarter-hours (Amendment 1), {u}"]) == int(new[f"target quarter-hours (Amendment 1), {u}"])
+    t = sc.amendment1_rule()
+    assert "the same decision" in t and "DIFFERENT" not in t
+    assert t.count("**fails**") == 4
+
+
+def test_amendment1_rule_flags_a_different_decision():
+    v = sc.old_values()
+    moved = dict(v, **{"target quarter-hours without overlap (Amendment 1), Amprion": "300"})
+    assert sc.amendment1_failed(moved) == ["50Hertz", "Amprion", "pooled area rows"]

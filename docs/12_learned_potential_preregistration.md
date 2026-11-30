@@ -179,5 +179,19 @@ success criteria S1 to S3, model selection rule and the downstream comparison.
 **Note (30 November 2026).** The amendment text above is generated from the artifacts, which now use
 the corrected redispatch spread (`docs/24_audit_fixes.md` section 9), so its counts and shares are
 the regenerated ones. The step-1 values this amendment was written from are in that section's
-table. The units above 10% are the same (50Hertz and the pooled area rows), so the amendment's
-decisions are unchanged.
+table. The step-1 rule (the check fails in every unit above 10%) applied to both sets of counts
+(`src/experiments/spread_correction.py`, `amendment1_rule`; counts from
+`artifacts/exp4_learned_potential/domain_overlap.csv`, columns `n_no_overlap` and `n_target`, as
+committed at `4663507` and now):
+
+<!-- generated:spread_correction_amendment1 -->
+| unit | step 1 (legacy spread, `4663507`) | check at 10% | regenerated (corrected spread) | check at 10% |
+|---|---|---|---|---|
+| 50Hertz | 527 of 2,052 = 25.7% | **fails** | 522 of 2,052 = 25.4% | **fails** |
+| Amprion | 136 of 2,052 = 6.6% | passes | 170 of 2,052 = 8.3% | passes |
+| TransnetBW | 44 of 2,052 = 2.1% | passes | 71 of 2,052 = 3.5% | passes |
+| pooled area rows | 707 of 6,156 = 11.5% | **fails** | 763 of 6,156 = 12.4% | **fails** |
+| three-area aggregate | 55 of 2,052 = 2.7% | passes | 61 of 2,052 = 3.0% | passes |
+
+The rule fails the check in 50Hertz and the pooled area rows on the step-1 counts and in 50Hertz and the pooled area rows on the regenerated counts: the same decision. The amendment's changes C1 to C6 were decided on that set, so they stand as written.
+<!-- /generated -->

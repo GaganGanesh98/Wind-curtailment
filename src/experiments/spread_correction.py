@@ -29,6 +29,8 @@ ALL = "all look-alike"
 SIG, BIAS = "sigma (sd log G/Â)", "bias (mean log G/Â)"
 NAIVE = "NAIVE (F × exp(median y), per area)"
 
+AM1_UNITS = ("50Hertz", "Amprion", "TransnetBW", "pooled area rows", "aggregate (mean p over the areas)")
+
 # (group, quantity, file, row filters, column, format)
 Q = [
     ("exp4", "clean quarter-hours, 50Hertz, evaluation window", f"{E4}/clean_target_counts.csv",
@@ -37,7 +39,9 @@ Q = [
      {"area": "Amprion", "period": "history"}, "clean", "int"),
     *[("exp4", f"target quarter-hours without overlap (Amendment 1), {u}", f"{E4}/domain_overlap.csv",
        {"unit": u}, "n_no_overlap", "int")
-      for u in ("50Hertz", "Amprion", "TransnetBW", "pooled area rows", "aggregate (mean p over the areas)")],
+      for u in AM1_UNITS],
+    *[("amend", f"target quarter-hours (Amendment 1), {u}", f"{E4}/domain_overlap.csv",
+       {"unit": u}, "n_target", "int") for u in AM1_UNITS],
     ("exp4", "50Hertz negative-price quarter-hours with a clean look-alike", f"{E4}/overlap_diagnosis.csv",
      {"area": "50Hertz"}, "share_target_with_overlap", "pct1"),
     ("exp4", "aggregate look-alike σ, naive F × constant", f"{E4}/naive_baseline.csv",
@@ -171,6 +175,44 @@ def cnn_note() -> str:
             f"{_chosen(new)}, so the CNN's architecture choice is not stable. {_chosen(new)} is the upper "
             f"corner of the selection grid, so the selection is still at a grid edge, now the opposite one. "
             f"The grid is not widened and the CNN is not refitted: it is an appendix model.")
+
+
+def amendment1_failed(v: dict) -> list[str]:
+    """Amendment 1's step-1 rule: the overlap check fails in every unit whose share of target
+    quarter-hours without overlap is above OVERLAP_STOP_SHARE."""
+    from src.method.learned_potential.config import OVERLAP_STOP_SHARE
+    return [u for u in AM1_UNITS
+            if int(float(v[f"target quarter-hours without overlap (Amendment 1), {u}"]))
+            / int(float(v[f"target quarter-hours (Amendment 1), {u}"])) > OVERLAP_STOP_SHARE]
+
+
+def amendment1_rule() -> str:
+    """The step-1 rule applied to the step-1 counts (legacy spread) and to the regenerated ones."""
+    from src.method.learned_potential.config import OVERLAP_STOP_SHARE
+    old, new = old_values(), values()
+    name = {"aggregate (mean p over the areas)": "three-area aggregate"}
+
+    def cell(v, u):
+        n = int(float(v[f"target quarter-hours without overlap (Amendment 1), {u}"]))
+        N = int(float(v[f"target quarter-hours (Amendment 1), {u}"]))
+        return f"{n:,} of {N:,} = {n / N:.1%}", ("**fails**" if n / N > OVERLAP_STOP_SHARE else "passes")
+
+    out = [f"| unit | step 1 (legacy spread, `{LEGACY_COMMIT}`) | check at {OVERLAP_STOP_SHARE:.0%} "
+           "| regenerated (corrected spread) | check at 10% |".replace("10%", f"{OVERLAP_STOP_SHARE:.0%}"),
+           "|---|---|---|---|---|"]
+    for u in AM1_UNITS:
+        (a, ca), (b, cb) = cell(old, u), cell(new, u)
+        out.append(f"| {name.get(u, u)} | {a} | {ca} | {b} | {cb} |")
+    fo, fn = amendment1_failed(old), amendment1_failed(new)
+    said = {"pooled area rows": "the pooled area rows", **name}
+    units = lambda f: " and ".join(said.get(u, u) for u in f) or "no unit"   # noqa: E731
+    out.append("")
+    out.append(f"The rule fails the check in {units(fo)} on the step-1 counts and in {units(fn)} on the "
+               "regenerated counts: "
+               + ("the same decision. The amendment's changes C1 to C6 were decided on that set, so they "
+                  "stand as written." if fo == fn else
+                  "a DIFFERENT decision. The amendment was decided on the step-1 set and must be revisited."))
+    return "\n".join(out)
 
 
 def exp4_table() -> str:

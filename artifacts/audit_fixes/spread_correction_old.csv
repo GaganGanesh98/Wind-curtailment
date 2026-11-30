@@ -6,6 +6,11 @@ quantity,value,commit
 "target quarter-hours without overlap (Amendment 1), TransnetBW",44,4663507
 "target quarter-hours without overlap (Amendment 1), pooled area rows",707,4663507
 "target quarter-hours without overlap (Amendment 1), aggregate (mean p over the areas)",55,4663507
+"target quarter-hours (Amendment 1), 50Hertz",2052,4663507
+"target quarter-hours (Amendment 1), Amprion",2052,4663507
+"target quarter-hours (Amendment 1), TransnetBW",2052,4663507
+"target quarter-hours (Amendment 1), pooled area rows",6156,4663507
+"target quarter-hours (Amendment 1), aggregate (mean p over the areas)",2052,4663507
 50Hertz negative-price quarter-hours with a clean look-alike,0.74317738791423,4663507
 "aggregate look-alike σ, naive F × constant",0.23584784124797198,4663507
 "aggregate look-alike σ, L1",0.23535845219091117,4663507
