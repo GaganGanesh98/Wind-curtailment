@@ -56,7 +56,7 @@ model, not the selected reading); it does not change the verdict.
 | λ₁ | λ₁ informative (width < 0.25) | **fails** | 0.04 (H anchor absolute bias 0.0326; reading B model) | [0.249, 0.556], 0/20 seeds | 0.00 (0.00 to 0.00) | yes | fails (breakdown 0.04) | fails at 0.26; fails at 0.31 |
 | λ₂ | λ₂ ≥ 0.50 | **fails** | 0.04 (H anchor absolute bias 0.0326; reading B model) | [0.459, 0.910], 0/20 seeds | 0.00 (0.00 to 0.00) | yes | stands (breakdown 0.06) | fails at 0.26; fails at 0.31 |
 | λ₃ | λ₃ ≤ 0.75 | **stands** | 0.04 (H anchor absolute bias 0.0326; reading B model) | [0.000, 0.643], 20/20 seeds | > 0.15 (> 0.15 to > 0.15) | yes | stands (breakdown > 0.15) | holds at 0.26; holds at 0.31 |
-| λ₆ | λ₆ ≤ 0.50 | **fails** | 0.04 (H anchor absolute bias 0.0326; reading B model) | [-1.000, 0.570], 0/20 seeds | 0.01 (0.01 to 0.02) | no (seed-unstable) | fails (breakdown 0.04) | fails at 0.26; fails at 0.31 |
+| λ₆ | λ₆ ≤ 0.50 | **fails** | 0.04 (H anchor absolute bias 0.0326; reading B model) | [-1.000, 0.571], 0/20 seeds | 0.01 (0.00 to 0.02) | no (seed-unstable) | fails (breakdown 0.04) | fails at 0.26; fails at 0.31 |
 | λ₄ | no reading | not identifiable | — | — | — | — | not identifiable | — |
 | λ₅ | no reading | not identifiable | — | — | — | — | not identifiable | — |
 | λ₇ | no reading | not identifiable | — | — | — | — | not identifiable | — |

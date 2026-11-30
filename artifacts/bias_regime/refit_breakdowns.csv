@@ -2,7 +2,7 @@ config,lam,reading,n_seeds,breakdown_median,breakdown_min,breakdown_max,distinct
 "reading B, daily shares, 20 seeds",L1,informative,20,0.00,0.00,0.00,0.00,stable
 "reading B, daily shares, 20 seeds",L2,lower bound at least 0.5,20,0.00,0.00,0.00,0.00,stable
 "reading B, daily shares, 20 seeds",L3,upper bound at most 0.75,20,> 0.15,> 0.15,> 0.15,> 0.15,stable
-"reading B, daily shares, 20 seeds",L6,upper bound at most 0.5,20,0.01,0.01,0.02,0.01|0.02,seed-unstable
+"reading B, daily shares, 20 seeds",L6,upper bound at most 0.5,20,0.01,0.00,0.02,0.00|0.01|0.02,seed-unstable
 "reading B, static shares, seed 42",L1,informative,1,0.00,0.00,0.00,0.00,stable
 "reading B, static shares, seed 42",L2,lower bound at least 0.5,1,0.00,0.00,0.00,0.00,stable
 "reading B, static shares, seed 42",L3,upper bound at most 0.75,1,0.14,0.14,0.14,0.14,stable

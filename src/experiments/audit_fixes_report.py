@@ -217,18 +217,34 @@ def shares_state_allocation() -> str:
     from src.method.cohort_shares_daily import STATE_ALLOCATION
     t = pl.read_csv(STATE_ALLOCATION, schema_overrides={"Bundesland": pl.String}).filter(
         pl.col("served_by_more_than_one_tso"))
-    rows = [[r["state"], r["control_area"], f"{r['register_capacity_share']:.2%}",
+    rows = [[r["units_group"], r["state"], r["control_area"], f"{r['register_capacity_share']:.2%}",
              f"{r['mw_proxy']:,.1f}", f"{r['mw_allocated']:,.1f}",
              f"{r['mw_allocated'] - r['mw_proxy']:+,.1f}"] for r in t.iter_rows(named=True)]
-    moved = float((t["mw_allocated"] - t["mw_proxy"]).clip(lower_bound=0).sum())
-    by_area = (t.group_by("control_area").agg((pl.col("mw_allocated") - pl.col("mw_proxy")).sum().alias("d"))
-               .sort("control_area"))
-    return (_md(["federal state", "control area", "register capacity share", "MW on the proxy",
-                 "MW after allocation", "change"], rows)
-            + f"\n\n{moved:,.1f} MW of decommissioned capacity changes control area in total ("
-            + ", ".join(f"{r['control_area']} {r['d']:+,.1f}" for r in by_area.iter_rows(named=True))
-            + " MW, over the units' whole operating lives; only the days a unit was still operating "
-              "inside the window enter the shares).")
+    lines = []
+    for g, what in (("decommissioned", "decommissioned capacity (over the units' whole operating lives; "
+                                       "only the days a unit was still operating inside the window enter "
+                                       "the shares)"),
+                    ("operating", "operating capacity (present on every day after commissioning)")):
+        tg = t.filter(pl.col("units_group") == g)
+        moved = float((tg["mw_allocated"] - tg["mw_proxy"]).clip(lower_bound=0).sum())
+        by_area = (tg.group_by("control_area").agg((pl.col("mw_allocated") - pl.col("mw_proxy")).sum().alias("d"))
+                   .sort("control_area"))
+        lines.append(f"- {g.capitalize()} units: {int(tg['units'].sum()):,} units, {moved:,.1f} MW of {what} "
+                     "changes control area ("
+                     + ", ".join(f"{r['control_area']} {r['d']:+,.1f}" for r in by_area.iter_rows(named=True))
+                     + " MW).")
+    return (_md(["units", "federal state", "control area", "register capacity share", "MW on the proxy",
+                 "MW after allocation", "change"], rows) + "\n\n" + "\n".join(lines))
+
+
+def shares_operating_proxy() -> str:
+    from src.method.cohort_shares_daily import SNAPSHOT_PROXY, UNITS_LOG
+    u = pl.read_csv(UNITS_LOG, schema_overrides={"EinheitBetriebsstatus": pl.String}).filter(
+        (pl.col("EinheitBetriebsstatus") == "35") & (pl.col("control_area_source") == SNAPSHOT_PROXY))
+    return (f"**Operating units on the proxy (30 Nov 2026, second step).** The snapshot itself puts "
+            f"{int(u['units'].item()):,} operating units ({float(u['mw'].item()):,.1f} MW, "
+            f"`artifacts/audit_fixes/cohort_shares_daily_units.csv`, row `35, {SNAPSHOT_PROXY}`) on the "
+            "federal-state proxy, because the register gives them no grid connection.")
 
 
 def shares_b0() -> str:
@@ -288,4 +304,5 @@ TABLES = {"audit_redispatch": redispatch, "audit_seeds_mc": seeds_mc, "audit_see
           "audit_shares_values": shares_values, "audit_shares_b0": shares_b0,
           "audit_shares_proxy_by_state": shares_proxy_by_state,
           "audit_shares_state_allocation": shares_state_allocation,
+          "audit_shares_operating_proxy": shares_operating_proxy,
           "audit_direct": direct, "audit_rq1": rq1}

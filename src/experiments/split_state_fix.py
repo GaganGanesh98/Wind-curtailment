@@ -3,9 +3,10 @@
     python -m src.experiments.split_state_fix snapshot    # once: values before the fix, from BEFORE_COMMIT
     python -m src.experiments.doc_tables --write          # refreshes the generated table
 
-Before the fix, a decommissioned unit known only by its federal state went whole to the state's
-proxy TSO. Now it is split across the state's control areas by the register's capacity shares
-(`cohort_shares_daily.allocate_by_register`). Only the day-varying-share runs change: docs/24's B = 0
+Before the fix, a unit known only by its federal state (a decommissioned unit, or one of the 669
+operating units the snapshot itself puts on the proxy) went whole to the state's proxy TSO. Now it
+is split across the state's control areas by the register's capacity shares
+(`cohort_shares_daily.allocate_by_register`); the movement is that of both re-assignments together. Only the day-varying-share runs change: docs/24's B = 0
 sets and the bias-regime refits with daily shares. The values before the fix are read once from
 the artifacts as committed at BEFORE_COMMIT; the values after are read from the current artifacts.
 λ₅ is not in these runs.
@@ -82,9 +83,9 @@ def movement() -> pl.DataFrame:
         (pl.col("new") - pl.col("old")).abs().alias("abs_change"))
 
 
-def verdicts_changed() -> list[str]:
-    j = joined().filter(pl.col("bound").is_in(["verdict", "breakdown", "range"]))
-    return [f"{r['lam']} {r['bound']}: {r['value']} -> {r['value_new']}"
+def verdicts_changed(bounds: tuple[str, ...] = ("verdict", "breakdown", "range")) -> list[str]:
+    j = joined().filter(pl.col("bound").is_in(list(bounds)))
+    return [f"{SYM.get(r['lam'], r['lam'])} {r['bound']}: {r['value']} -> {r['value_new']}"
             for r in j.iter_rows(named=True) if r["value"] != r["value_new"]]
 
 
@@ -111,14 +112,19 @@ def table() -> str:
 def note() -> str:
     m = movement()
     per = m.group_by("lam").agg(pl.col("abs_change").max()).sort("lam")
-    ch = verdicts_changed()
     v = pl.read_csv(REPO / VERD, infer_schema_length=None)
+    vc, bc, rc = (verdicts_changed((k,)) for k in ("verdict", "breakdown", "range"))
     return "\n".join([
         "- **Largest change of any interval bound, per functional, over every set above:** "
         + ", ".join(f"{SYM[r['lam']]} {r['abs_change']:.4f}" for r in per.iter_rows(named=True)) + ".",
-        ("- **Verdicts and breakdowns at the current B (reading B, 20 seeds): unchanged** ("
+        ("- **Verdicts at the current B (reading B, 20 seeds): unchanged** ("
          + ", ".join(f"{SYM[r['lam']]} {r['verdict']}" for r in v.iter_rows(named=True)) + ")."
-         if not ch else "- **Verdicts or breakdowns CHANGED:** " + "; ".join(ch) + "."),
+         if not vc else "- **Verdicts CHANGED:** " + "; ".join(vc) + "."),
+        ("- **Breakdown medians: unchanged.**" if not bc
+         else "- **Breakdown medians CHANGED:** " + "; ".join(bc) + "."),
+        ("- **Breakdown ranges over seeds: unchanged.**" if not rc
+         else "- **Breakdown range over seeds changed:** " + "; ".join(rc)
+         + " (lowest seed's breakdown; the median and the verdict are unchanged)."),
     ])
 
 

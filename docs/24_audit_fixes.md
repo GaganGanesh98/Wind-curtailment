@@ -154,12 +154,12 @@ static shares.
 | 2025-12-31 | 6.4% | 18.0% |
 | 2026-01-01 | 6.4% | 20.9% |
 | 2026-04-01 | 7.9% | 20.2% |
-| 2026-09-30 | 11.9% | 19.0% |
+| 2026-09-30 | 11.8% | 19.0% |
 | static snapshot (2026-10-31), the pre-registered run | 12.5% | 18.9% |
 
 - Decommissioned units (status 38) now counted while they operated: 3,168 units, 3,753.1 MW nationally, of which 707 were decommissioned on or after 2025-10-01. Their control area is the federal-state proxy for 2,894 units (3,385.0 MW).
 - Temporarily shut down units (status 37, no date), left out as in the snapshot: 87 units, 44.7 MW.
-- The 2005 vintage leaves support on 2026-01-01: three-area out-of-support capacity rises by 1,122.2 MW overnight. In the static run it was out of support for the whole window.
+- The 2005 vintage leaves support on 2026-01-01: three-area out-of-support capacity rises by 1,121.9 MW overnight. In the static run it was out of support for the whole window.
 <!-- /generated -->
 
 Decommissioned units whose control area came from their federal state, by state (added
@@ -197,36 +197,63 @@ States served by more than one TSO hold 1,778 of these units (2,095.8 MW). Each 
 by a state that the register shows to be served by more than one TSO is now split across that
 state's control areas in proportion to the state's register-mapped operating capacity
 (`cohort_shares_daily.allocate_by_register`; `artifacts/audit_fixes/decommissioned_state_allocation.csv`).
-Units in single-TSO states keep the proxy, which the register confirms there. Operating units the
-register does not map (on the proxy in the snapshot itself) are not re-assigned; they enter the
-static and the daily shares alike.
+Units in single-TSO states keep the proxy, which the register confirms there.
+
+<!-- generated:audit_shares_operating_proxy -->
+**Operating units on the proxy (30 Nov 2026, second step).** The snapshot itself puts 669 operating units (2,423.2 MW, `artifacts/audit_fixes/cohort_shares_daily_units.csv`, row `35, snapshot state proxy`) on the federal-state proxy, because the register gives them no grid connection.
+<!-- /generated -->
+They are now
+split the same way in the day-varying shares (`control_area_source` = `snapshot state proxy`). The
+static snapshot shares (`mastr_cohort_shares.csv`, the pre-registered run) still put them on the proxy,
+so on 2026-10-31 the daily shares now differ from the static ones by exactly this re-assignment; each
+cohort's four-area total is unchanged (tested). Both groups, split states only:
 
 <!-- generated:audit_shares_state_allocation -->
-| federal state | control area | register capacity share | MW on the proxy | MW after allocation | change |
-|---|---|---|---|---|---|
-| Baden-Wuerttemberg | Amprion | 0.09% | 0.0 | 0.0 | +0.0 |
-| Baden-Wuerttemberg | TenneT | 1.24% | 0.0 | 0.6 | +0.6 |
-| Baden-Wuerttemberg | TransnetBW | 98.67% | 46.8 | 46.1 | -0.6 |
-| Bayern | 50Hertz | 0.16% | 0.0 | 0.0 | +0.0 |
-| Bayern | Amprion | 7.74% | 0.0 | 1.0 | +1.0 |
-| Bayern | TenneT | 89.31% | 13.5 | 12.1 | -1.4 |
-| Bayern | TransnetBW | 2.79% | 0.0 | 0.4 | +0.4 |
-| Hessen | Amprion | 14.83% | 0.0 | 5.7 | +5.7 |
-| Hessen | TenneT | 85.17% | 38.4 | 32.7 | -5.7 |
-| Niedersachsen | 50Hertz | 0.21% | 0.0 | 2.0 | +2.0 |
-| Niedersachsen | Amprion | 10.79% | 0.0 | 106.2 | +106.2 |
-| Niedersachsen | TenneT | 89.00% | 983.9 | 875.6 | -108.2 |
-| Nordrhein-Westfalen | Amprion | 79.92% | 478.7 | 382.6 | -96.1 |
-| Nordrhein-Westfalen | TenneT | 20.08% | 0.0 | 96.1 | +96.1 |
-| Sachsen-Anhalt | 50Hertz | 99.23% | 441.9 | 438.5 | -3.4 |
-| Sachsen-Anhalt | TenneT | 0.77% | 0.0 | 3.4 | +3.4 |
-| Thueringen | 50Hertz | 97.65% | 92.6 | 90.4 | -2.2 |
-| Thueringen | TenneT | 2.35% | 0.0 | 2.2 | +2.2 |
+| units | federal state | control area | register capacity share | MW on the proxy | MW after allocation | change |
+|---|---|---|---|---|---|---|
+| decommissioned | Baden-Wuerttemberg | Amprion | 0.09% | 0.0 | 0.0 | +0.0 |
+| decommissioned | Baden-Wuerttemberg | TenneT | 1.24% | 0.0 | 0.6 | +0.6 |
+| decommissioned | Baden-Wuerttemberg | TransnetBW | 98.67% | 46.8 | 46.1 | -0.6 |
+| decommissioned | Bayern | 50Hertz | 0.16% | 0.0 | 0.0 | +0.0 |
+| decommissioned | Bayern | Amprion | 7.74% | 0.0 | 1.0 | +1.0 |
+| decommissioned | Bayern | TenneT | 89.31% | 13.5 | 12.1 | -1.4 |
+| decommissioned | Bayern | TransnetBW | 2.79% | 0.0 | 0.4 | +0.4 |
+| decommissioned | Hessen | Amprion | 14.83% | 0.0 | 5.7 | +5.7 |
+| decommissioned | Hessen | TenneT | 85.17% | 38.4 | 32.7 | -5.7 |
+| decommissioned | Niedersachsen | 50Hertz | 0.21% | 0.0 | 2.0 | +2.0 |
+| decommissioned | Niedersachsen | Amprion | 10.79% | 0.0 | 106.2 | +106.2 |
+| decommissioned | Niedersachsen | TenneT | 89.00% | 983.9 | 875.6 | -108.2 |
+| decommissioned | Nordrhein-Westfalen | Amprion | 79.92% | 478.7 | 382.6 | -96.1 |
+| decommissioned | Nordrhein-Westfalen | TenneT | 20.08% | 0.0 | 96.1 | +96.1 |
+| decommissioned | Sachsen-Anhalt | 50Hertz | 99.23% | 441.9 | 438.5 | -3.4 |
+| decommissioned | Sachsen-Anhalt | TenneT | 0.77% | 0.0 | 3.4 | +3.4 |
+| decommissioned | Thueringen | 50Hertz | 97.65% | 92.6 | 90.4 | -2.2 |
+| decommissioned | Thueringen | TenneT | 2.35% | 0.0 | 2.2 | +2.2 |
+| operating | Baden-Wuerttemberg | Amprion | 0.09% | 0.0 | 0.1 | +0.1 |
+| operating | Baden-Wuerttemberg | TenneT | 1.24% | 0.0 | 1.8 | +1.8 |
+| operating | Baden-Wuerttemberg | TransnetBW | 98.67% | 146.9 | 144.9 | -2.0 |
+| operating | Bayern | 50Hertz | 0.16% | 0.0 | 0.1 | +0.1 |
+| operating | Bayern | Amprion | 7.74% | 0.0 | 4.3 | +4.3 |
+| operating | Bayern | TenneT | 89.31% | 55.8 | 49.8 | -6.0 |
+| operating | Bayern | TransnetBW | 2.79% | 0.0 | 1.6 | +1.6 |
+| operating | Hessen | Amprion | 14.83% | 0.0 | 16.9 | +16.9 |
+| operating | Hessen | TenneT | 85.17% | 114.1 | 97.2 | -16.9 |
+| operating | Niedersachsen | 50Hertz | 0.21% | 0.0 | 0.6 | +0.6 |
+| operating | Niedersachsen | Amprion | 10.79% | 0.0 | 32.1 | +32.1 |
+| operating | Niedersachsen | TenneT | 89.00% | 297.4 | 264.7 | -32.7 |
+| operating | Nordrhein-Westfalen | Amprion | 79.92% | 520.9 | 416.3 | -104.6 |
+| operating | Nordrhein-Westfalen | TenneT | 20.08% | 0.0 | 104.6 | +104.6 |
+| operating | Sachsen-Anhalt | 50Hertz | 99.23% | 176.3 | 175.0 | -1.4 |
+| operating | Sachsen-Anhalt | TenneT | 0.77% | 0.0 | 1.4 | +1.4 |
+| operating | Thueringen | 50Hertz | 97.65% | 89.0 | 86.9 | -2.1 |
+| operating | Thueringen | TenneT | 2.35% | 0.0 | 2.1 | +2.1 |
 
-217.7 MW of decommissioned capacity changes control area in total (50Hertz -3.5, Amprion +16.8, TenneT -13.1, TransnetBW -0.2 MW, over the units' whole operating lives; only the days a unit was still operating inside the window enter the shares).
+- Decommissioned units: 1,778 units, 217.7 MW of decommissioned capacity (over the units' whole operating lives; only the days a unit was still operating inside the window enter the shares) changes control area (50Hertz -3.5, Amprion +16.8, TenneT -13.1, TransnetBW -0.2 MW).
+- Operating units: 380 units, 165.6 MW of operating capacity (present on every day after commissioning) changes control area (50Hertz -2.7, Amprion -51.1, TenneT +54.3, TransnetBW -0.4 MW).
 <!-- /generated -->
 
-How far the day-varying-share results move under the re-assignment (before:
+How far the day-varying-share results move under both re-assignments together (decommissioned
+split-state units and operating units on the proxy; before:
 `artifacts/audit_fixes/split_state_old.csv`, read from commit `fd93b0d`; after: the current
 artifacts; `src/experiments/split_state_fix.py`):
 
@@ -234,35 +261,37 @@ artifacts; `src/experiments/split_state_fix.py`):
 | set | functional | before the fix | after | largest bound change |
 |---|---|---|---|---|
 | B = 0, daily shares, median over 20 seeds (docs/24) | λ₁ | [0.304, 0.506] | [0.304, 0.506] | 0.0000 |
-| B = 0, daily shares, median over 20 seeds (docs/24) | λ₂ | [0.530, 0.853] | [0.530, 0.853] | 0.0000 |
-| B = 0, daily shares, median over 20 seeds (docs/24) | λ₃ | [0.000, 0.525] | [0.000, 0.525] | 0.0001 |
-| B = 0, daily shares, median over 20 seeds (docs/24) | λ₄ | [0.078, 1.000] | [0.078, 1.000] | 0.0002 |
-| B = 0, daily shares, median over 20 seeds (docs/24) | λ₆ | [-1.000, 0.267] | [-1.000, 0.267] | 0.0003 |
+| B = 0, daily shares, median over 20 seeds (docs/24) | λ₂ | [0.530, 0.853] | [0.530, 0.853] | 0.0001 |
+| B = 0, daily shares, median over 20 seeds (docs/24) | λ₃ | [0.000, 0.525] | [0.000, 0.525] | 0.0000 |
+| B = 0, daily shares, median over 20 seeds (docs/24) | λ₄ | [0.078, 1.000] | [0.077, 1.000] | 0.0009 |
+| B = 0, daily shares, median over 20 seeds (docs/24) | λ₆ | [-1.000, 0.267] | [-1.000, 0.267] | 0.0008 |
 | reading B, B = 0, median over 20 seeds (docs/26) | λ₁ | [0.278, 0.538] | [0.278, 0.538] | 0.0000 |
 | reading B, B = 0, median over 20 seeds (docs/26) | λ₂ | [0.480, 0.907] | [0.480, 0.907] | 0.0000 |
-| reading B, B = 0, median over 20 seeds (docs/26) | λ₃ | [0.000, 0.622] | [0.000, 0.622] | 0.0001 |
+| reading B, B = 0, median over 20 seeds (docs/26) | λ₃ | [0.000, 0.622] | [0.000, 0.622] | 0.0000 |
 | reading B, B = 0, median over 20 seeds (docs/26) | λ₄ | [0.000, 1.000] | [0.000, 1.000] | 0.0000 |
-| reading B, B = 0, median over 20 seeds (docs/26) | λ₆ | [-1.000, 0.484] | [-1.000, 0.484] | 0.0002 |
+| reading B, B = 0, median over 20 seeds (docs/26) | λ₆ | [-1.000, 0.484] | [-1.000, 0.485] | 0.0008 |
 | reading B, current B, median over 20 seeds (docs/26) | λ₁ | [0.249, 0.556] | [0.249, 0.556] | 0.0000 |
 | reading B, current B, median over 20 seeds (docs/26) | λ₂ | [0.459, 0.910] | [0.459, 0.910] | 0.0000 |
 | reading B, current B, median over 20 seeds (docs/26) | λ₃ | [0.000, 0.643] | [0.000, 0.643] | 0.0000 |
 | reading B, current B, median over 20 seeds (docs/26) | λ₄ | [0.000, 1.000] | [0.000, 1.000] | 0.0000 |
-| reading B, current B, median over 20 seeds (docs/26) | λ₆ | [-1.000, 0.570] | [-1.000, 0.570] | 0.0001 |
+| reading B, current B, median over 20 seeds (docs/26) | λ₆ | [-1.000, 0.570] | [-1.000, 0.571] | 0.0004 |
 | current model, B = 0, median over 20 seeds (docs/26) | λ₁ | [0.304, 0.506] | [0.304, 0.506] | 0.0000 |
-| current model, B = 0, median over 20 seeds (docs/26) | λ₂ | [0.530, 0.853] | [0.530, 0.853] | 0.0000 |
-| current model, B = 0, median over 20 seeds (docs/26) | λ₃ | [0.000, 0.525] | [0.000, 0.525] | 0.0001 |
-| current model, B = 0, median over 20 seeds (docs/26) | λ₄ | [0.078, 1.000] | [0.078, 1.000] | 0.0002 |
-| current model, B = 0, median over 20 seeds (docs/26) | λ₆ | [-1.000, 0.267] | [-1.000, 0.267] | 0.0003 |
-| current model, current B, median over 20 seeds (docs/26) | λ₁ | [0.275, 0.525] | [0.275, 0.525] | 0.0000 |
-| current model, current B, median over 20 seeds (docs/26) | λ₂ | [0.511, 0.858] | [0.511, 0.858] | 0.0000 |
-| current model, current B, median over 20 seeds (docs/26) | λ₃ | [0.000, 0.543] | [0.000, 0.543] | 0.0000 |
+| current model, B = 0, median over 20 seeds (docs/26) | λ₂ | [0.530, 0.853] | [0.530, 0.853] | 0.0001 |
+| current model, B = 0, median over 20 seeds (docs/26) | λ₃ | [0.000, 0.525] | [0.000, 0.525] | 0.0000 |
+| current model, B = 0, median over 20 seeds (docs/26) | λ₄ | [0.078, 1.000] | [0.077, 1.000] | 0.0009 |
+| current model, B = 0, median over 20 seeds (docs/26) | λ₆ | [-1.000, 0.267] | [-1.000, 0.267] | 0.0008 |
+| current model, current B, median over 20 seeds (docs/26) | λ₁ | [0.275, 0.525] | [0.275, 0.525] | 0.0001 |
+| current model, current B, median over 20 seeds (docs/26) | λ₂ | [0.511, 0.858] | [0.511, 0.858] | 0.0001 |
+| current model, current B, median over 20 seeds (docs/26) | λ₃ | [0.000, 0.543] | [0.000, 0.543] | 0.0001 |
 | current model, current B, median over 20 seeds (docs/26) | λ₄ | [0.000, 1.000] | [0.000, 1.000] | 0.0000 |
-| current model, current B, median over 20 seeds (docs/26) | λ₆ | [-1.000, 0.379] | [-1.000, 0.380] | 0.0002 |
+| current model, current B, median over 20 seeds (docs/26) | λ₆ | [-1.000, 0.379] | [-1.000, 0.380] | 0.0009 |
 <!-- /generated -->
 
 <!-- generated:split_state_note -->
-- **Largest change of any interval bound, per functional, over every set above:** λ₁ 0.0000, λ₂ 0.0000, λ₃ 0.0001, λ₄ 0.0002, λ₆ 0.0003.
-- **Verdicts and breakdowns at the current B (reading B, 20 seeds): unchanged** (λ₁ fails, λ₂ fails, λ₃ stands, λ₆ fails).
+- **Largest change of any interval bound, per functional, over every set above:** λ₁ 0.0001, λ₂ 0.0001, λ₃ 0.0001, λ₄ 0.0009, λ₆ 0.0009.
+- **Verdicts at the current B (reading B, 20 seeds): unchanged** (λ₁ fails, λ₂ fails, λ₃ stands, λ₆ fails).
+- **Breakdown medians: unchanged.**
+- **Breakdown range over seeds changed:** λ₆ range: 0.01 to 0.02 -> 0.00 to 0.02 (lowest seed's breakdown; the median and the verdict are unchanged).
 <!-- /generated -->
 
 Experiment 3 at B = 0, old (static) against new (daily, after the re-assignment):
@@ -271,10 +300,10 @@ Experiment 3 at B = 0, old (static) against new (daily, after the re-assignment)
 | functional, B = 0 | old: static shares, seed 42 | new: daily shares, seed 42 | old, median over seeds | new, median over seeds | new, min–max over seeds (lower / upper) |
 |---|---|---|---|---|---|
 | λ₁ | [0.300, 0.508] | [0.303, 0.507] | [0.300, 0.508] | [0.304, 0.506] | [0.302, 0.306] / [0.504, 0.508] |
-| λ₂ | [0.525, 0.860] | [0.529, 0.854] | [0.526, 0.859] | [0.530, 0.853] | [0.527, 0.534] / [0.849, 0.857] |
+| λ₂ | [0.525, 0.860] | [0.529, 0.855] | [0.526, 0.859] | [0.530, 0.853] | [0.527, 0.534] / [0.849, 0.857] |
 | λ₃ | [0.000, 0.579] | [0.000, 0.527] | [0.000, 0.578] | [0.000, 0.525] | [0.000, 0.000] / [0.518, 0.531] |
-| λ₄ | [0.002, 0.996] | [0.074, 1.000] | [0.002, 0.996] | [0.078, 1.000] | [0.067, 0.089] / [1.000, 1.000] |
-| λ₆ | [-0.967, 0.398] | [-1.000, 0.272] | [-0.966, 0.396] | [-1.000, 0.267] | [-1.000, -1.000] / [0.251, 0.281] |
+| λ₄ | [0.002, 0.996] | [0.073, 1.000] | [0.002, 0.996] | [0.077, 1.000] | [0.067, 0.088] / [1.000, 1.000] |
+| λ₆ | [-0.967, 0.398] | [-1.000, 0.273] | [-0.966, 0.396] | [-1.000, 0.267] | [-1.000, -1.000] / [0.251, 0.282] |
 <!-- /generated -->
 
 The bias-robust grid and breakdowns were not rerun with daily shares; the B = 0 sets are what this

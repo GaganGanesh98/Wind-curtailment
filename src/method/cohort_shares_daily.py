@@ -24,15 +24,18 @@ left out, as in the static snapshot, and its capacity is reported. Its cohort on
 `cohort_of(commissioned, net_kw, pilot, as_of=d)`.
 
 Control area: the register's own (Netzanschlusspunkt) control area for every unit in the
-processed snapshot; for a decommissioned unit, the control area of any operating unit at the
-same Lokation, else its federal state. A decommissioned unit known only by its state is split
-across control areas by that state's register capacity shares (`allocate_by_register`,
-`ingest_mastr.register_tso_shares`): in a state served by one TSO it stays whole, in a state the
-register shows to be served by several it is counted in each in proportion. The capacity
-allocated this way is reported (`STATE_ALLOCATION`).
+processed snapshot that has one; for a decommissioned unit, the control area of any operating
+unit at the same Lokation, else its federal state. Every unit known only by its state -- a
+decommissioned unit (`state proxy`) or an operating unit the snapshot itself puts on the proxy
+(`snapshot state proxy`, 669 units) -- is split across control areas by that state's register
+capacity shares (`allocate_by_register`, `ingest_mastr.register_tso_shares`): in a state served
+by one TSO it stays whole, in a state the register shows to be served by several it is counted in
+each in proportion. The capacity allocated this way is reported (`STATE_ALLOCATION`).
 
-On the snapshot day itself the present set is exactly the static snapshot's units, so the
-daily shares on 2026-10-31 reproduce `mastr_cohort_shares.csv` (tested).
+On the snapshot day itself the present set is exactly the static snapshot's units, so before
+the allocation the daily capacities on 2026-10-31 reproduce `mastr_cohort_shares.csv`, and after
+it each cohort's four-area total still does (tested). The static shares keep the proxy for the
+operating units; only the day-varying shares use the allocation.
 """
 
 from __future__ import annotations
@@ -53,6 +56,8 @@ SNAPSHOT = "2026-10-31"
 OUT = REPO_ROOT / "artifacts" / "audit_fixes" / "cohort_shares_daily.csv"
 UNITS_LOG = REPO_ROOT / "artifacts" / "audit_fixes" / "cohort_shares_daily_units.csv"
 STATUS_PRESENT = ("35", "38")
+SNAPSHOT_PROXY = "snapshot state proxy"   # in the snapshot, but its control area there is the proxy
+PROXY_SOURCES = ("state proxy", SNAPSHOT_PROXY)
 START, END = date(2025, 10, 1), date(2026, 10, 31)
 AREAS = ("50Hertz", "Amprion", "TransnetBW", "TenneT")
 
@@ -82,7 +87,8 @@ def load_fleet(snapshot: str = SNAPSHOT) -> pl.DataFrame:
     snapshot_units = pl.read_parquet(PROCESSED_DIR / f"mastr_wind_{snapshot}.parquet").select(
         ["EinheitMastrNummer", "LokationMaStRNummer", "control_area", "control_area_is_proxy"])
     by_unit = snapshot_units.select("EinheitMastrNummer",
-                                    pl.col("control_area").alias("_ca_unit"))
+                                    pl.col("control_area").alias("_ca_unit"),
+                                    pl.col("control_area_is_proxy").alias("_proxy_unit"))
     by_lok = (snapshot_units.filter(~pl.col("control_area_is_proxy"))
               .group_by("LokationMaStRNummer").agg(pl.col("control_area").first().alias("_ca_lok")))
     proxy = {k: v[1] for k, v in BUNDESLAND_TO_TSO.items()}
@@ -91,7 +97,9 @@ def load_fleet(snapshot: str = SNAPSHOT) -> pl.DataFrame:
             .with_columns(pl.col("Bundesland").replace_strict(proxy, default=None).alias("_ca_state"))
             .with_columns(
                 pl.coalesce(["_ca_unit", "_ca_lok", "_ca_state"]).alias("control_area"),
-                pl.when(pl.col("_ca_unit").is_not_null()).then(pl.lit("snapshot"))
+                pl.when(pl.col("_ca_unit").is_not_null() & pl.col("_proxy_unit"))
+                  .then(pl.lit(SNAPSHOT_PROXY))
+                  .when(pl.col("_ca_unit").is_not_null()).then(pl.lit("snapshot"))
                   .when(pl.col("_ca_lok").is_not_null()).then(pl.lit("lokation"))
                   .otherwise(pl.lit("state proxy")).alias("control_area_source")))
     df = df.with_columns(
@@ -113,16 +121,18 @@ def snapshot_register_shares(snapshot: str = SNAPSHOT) -> pl.DataFrame:
 
 
 def allocate_by_register(fleet: pl.DataFrame, shares: pl.DataFrame | None = None) -> pl.DataFrame:
-    """Split every decommissioned unit on the state proxy across its state's control areas.
+    """Split every unit on the state proxy across its state's control areas.
 
-    A status-38 unit whose control area came from its federal state becomes one row per control
+    A unit present in the window (status 35 or 38) whose control area came from its federal state
+    (PROXY_SOURCES: decommissioned, or operating but proxied in the snapshot) becomes one row per control
     area that the register puts any of the state's operating capacity in, with net_kw times that
     area's capacity share, and `control_area_source` = ALLOCATED. In a state served by one TSO
     that is one row with the whole unit, in the proxy's TSO. A state with no register-mapped
     capacity keeps the proxy. Every other unit is unchanged, and total kW is preserved.
     """
     shares = snapshot_register_shares() if shares is None else shares
-    hit = ((pl.col("EinheitBetriebsstatus") == "38") & (pl.col("control_area_source") == "state proxy")
+    hit = (pl.col("EinheitBetriebsstatus").is_in(STATUS_PRESENT)
+           & pl.col("control_area_source").is_in(PROXY_SOURCES)
            & pl.col("Bundesland").is_in(shares["Bundesland"].unique().to_list()))
     keep, move = fleet.filter(~hit), fleet.filter(hit)
     moved = (move.drop("control_area")
@@ -134,30 +144,34 @@ def allocate_by_register(fleet: pl.DataFrame, shares: pl.DataFrame | None = None
 
 
 def state_allocation(fleet: pl.DataFrame, shares: pl.DataFrame | None = None) -> pl.DataFrame:
-    """Per state and control area: decommissioned state-proxy MW before (all in the proxy's TSO)
-    and after the register-share allocation."""
+    """Per unit group, state and control area: state-proxy MW before (all in the proxy's TSO) and
+    after the register-share allocation. Groups: decommissioned (status 38, `state proxy`) and
+    operating (status 35, `snapshot state proxy`)."""
     shares = snapshot_register_shares() if shares is None else shares
     split = split_states(shares)
     names = {k: v[0] for k, v in BUNDESLAND_TO_TSO.items()}
-    before = (fleet.filter((pl.col("EinheitBetriebsstatus") == "38")
-                           & (pl.col("control_area_source") == "state proxy"))
-              .group_by(["Bundesland", "control_area"])
+    group = (pl.when(pl.col("EinheitBetriebsstatus") == "38").then(pl.lit("decommissioned"))
+             .otherwise(pl.lit("operating")).alias("units_group"))
+    proxied = (pl.col("EinheitBetriebsstatus").is_in(STATUS_PRESENT)
+               & pl.col("control_area_source").is_in(PROXY_SOURCES))
+    keys = ["units_group", "Bundesland", "control_area"]
+    before = (fleet.filter(proxied).with_columns(group).group_by(keys)
               .agg(pl.len().alias("units"), (pl.col("net_kw").sum() / 1000.0).alias("mw_proxy")))
     after = (allocate_by_register(fleet, shares)
-             .filter((pl.col("EinheitBetriebsstatus") == "38")
-                     & pl.col("control_area_source").is_in(["state proxy", ALLOCATED]))
-             .group_by(["Bundesland", "control_area"])
+             .filter(pl.col("EinheitBetriebsstatus").is_in(STATUS_PRESENT)
+                     & pl.col("control_area_source").is_in([*PROXY_SOURCES, ALLOCATED]))
+             .with_columns(group).group_by(keys)
              .agg((pl.col("net_kw").sum() / 1000.0).alias("mw_allocated")))
-    return (before.join(after, on=["Bundesland", "control_area"], how="full", coalesce=True)
+    return (before.join(after, on=keys, how="full", coalesce=True)
             .join(shares, on=["Bundesland", "control_area"], how="left")
             .with_columns(pl.col("Bundesland").replace_strict(names, default=None).alias("state"),
                           pl.col("units").fill_null(0), pl.col("mw_proxy").fill_null(0.0),
                           pl.col("mw_allocated").fill_null(0.0),
                           pl.col("Bundesland").is_in(sorted(split)).alias("served_by_more_than_one_tso"))
             .rename({"share": "register_capacity_share"})
-            .select(["state", "Bundesland", "control_area", "served_by_more_than_one_tso",
+            .select(["units_group", "state", "Bundesland", "control_area", "served_by_more_than_one_tso",
                      "register_capacity_share", "units", "mw_proxy", "mw_allocated"])
-            .sort(["state", "control_area"]))
+            .sort(["units_group", "state", "control_area"]))
 
 
 def present_on(fleet: pl.DataFrame, d: date) -> np.ndarray:

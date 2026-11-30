@@ -91,19 +91,36 @@ def test_post_feb2025_share_against_a_direct_count(day):
 
 
 def test_post_feb2025_share_values():
-    """Committed values (docs/24): 3.9% on 2025-10-01, 11.9% on 2026-09-30, against the
-    static 12.5% the pre-registered run used for the whole window."""
+    """Committed values (docs/24): 3.9% on 2025-10-01, 11.8% on 2026-09-30 (11.9% before the
+    operating proxy units were re-assigned), against the static 12.5% the pre-registered run used
+    for the whole window."""
     assert round(_committed_share("2025-10-01", "post_feb2025_qh"), 3) == 0.039
-    assert round(_committed_share("2026-09-30", "post_feb2025_qh"), 3) == 0.119
+    assert round(_committed_share("2026-09-30", "post_feb2025_qh"), 3) == 0.118
 
 
-def test_snapshot_day_reproduces_the_static_shares():
-    """On 2026-10-31 the present set is the snapshot's in-operation units, so the daily
-    capacities equal `mastr_cohort_shares.csv` (rounded there to 0.1 MW)."""
-    st = pl.read_csv("artifacts/method_inputs/mastr_cohort_shares.csv").filter(
+def _static():
+    return pl.read_csv("artifacts/method_inputs/mastr_cohort_shares.csv").filter(
         pl.col("area").is_in(list(csd.AREAS)))
-    d = csd.load_daily().filter(pl.col("day") == "2026-10-31")
-    j = st.join(d, on=["area", "cohort"], how="full", coalesce=True, suffix="_daily")
+
+
+def test_snapshot_day_keeps_each_cohorts_four_area_total():
+    """On 2026-10-31 the present set is the snapshot's in-operation units. The daily shares split
+    the operating proxy units across areas and the static ones do not, so per area they differ;
+    each cohort's four-area total is the same (rounded there to 0.1 MW per area)."""
+    st = _static().group_by("cohort").agg(pl.col("capacity_mw").sum(), pl.len().alias("n"))
+    d = (csd.load_daily().filter(pl.col("day") == "2026-10-31")
+         .group_by("cohort").agg(pl.col("capacity_mw").sum().alias("capacity_mw_daily")))
+    j = st.join(d, on="cohort", how="full", coalesce=True)
+    assert j.filter(pl.col("capacity_mw").is_null() | pl.col("capacity_mw_daily").is_null()).height == 0
+    assert ((j["capacity_mw"] - j["capacity_mw_daily"]).abs() <= 0.05 * j["n"] + 1e-9).all()
+
+
+@pytest.mark.needs_data(RAW, "data/processed/mastr_wind_2026-10-31.parquet")
+def test_snapshot_day_reproduces_the_static_shares_before_the_allocation():
+    """Without the register-share allocation the daily capacities on 2026-10-31 equal
+    `mastr_cohort_shares.csv` area by area."""
+    d = csd.daily_capacity(csd.load_fleet(), date(2026, 10, 31), date(2026, 10, 31))
+    j = _static().join(d, on=["area", "cohort"], how="full", coalesce=True, suffix="_daily")
     assert j.filter(pl.col("capacity_mw").is_null() | pl.col("capacity_mw_daily").is_null()).height == 0
     assert ((j["capacity_mw"] - j["capacity_mw_daily"]).abs() <= 0.05 + 1e-9).all()
 
@@ -183,21 +200,26 @@ def test_allocation_splits_only_decommissioned_proxy_units_and_keeps_kw():
                 ("u2", "38", 400.0, "50Hertz", "state proxy", "B"),     # one TSO: unchanged
                 ("u3", "35", 800.0, "TenneT", "snapshot", "A"),         # operating: unchanged
                 ("u4", "38", 200.0, "TenneT", "lokation", "A"),         # register-mapped: unchanged
-                ("u5", "38", 100.0, "Amprion", "state proxy", "C")])    # no register data: proxy
+                ("u5", "38", 100.0, "Amprion", "state proxy", "C"),     # no register data: proxy
+                ("u6", "35", 2000.0, "TenneT", csd.SNAPSHOT_PROXY, "A"),  # operating on the proxy: split
+                ("u7", "37", 50.0, "TenneT", "state proxy", "A")])      # status 37, never present: unchanged
     a = csd.allocate_by_register(f, shares)
+    u6 = {r["control_area"]: r["net_kw"] for r in a.filter(pl.col("EinheitMastrNummer") == "u6").iter_rows(named=True)}
+    assert u6 == {"TenneT": 1500.0, "Amprion": 500.0}
     assert a["net_kw"].sum() == pytest.approx(f["net_kw"].sum())
     u1 = {r["control_area"]: r["net_kw"] for r in a.filter(pl.col("EinheitMastrNummer") == "u1").iter_rows(named=True)}
     assert u1 == {"TenneT": 750.0, "Amprion": 250.0}
     assert a.filter(pl.col("EinheitMastrNummer") == "u2").select(["net_kw", "control_area"]).rows() == [(400.0, "50Hertz")]
-    for u in ("u3", "u4", "u5"):
+    for u in ("u3", "u4", "u5", "u7"):
         assert a.filter(pl.col("EinheitMastrNummer") == u).drop("control_area_source").equals(
             f.filter(pl.col("EinheitMastrNummer") == u).drop("control_area_source"))
-    assert set(a.filter(pl.col("EinheitMastrNummer").is_in(["u1", "u2"]))["control_area_source"]) == {csd.ALLOCATED}
+    assert set(a.filter(pl.col("EinheitMastrNummer").is_in(["u1", "u2", "u6"]))["control_area_source"]) == {csd.ALLOCATED}
 
 
 def test_committed_allocation_preserves_each_states_capacity():
     t = pl.read_csv(csd.STATE_ALLOCATION, schema_overrides={"Bundesland": pl.String})
-    per = t.group_by("Bundesland").agg(pl.col("mw_proxy").sum(), pl.col("mw_allocated").sum())
+    assert set(t["units_group"]) == {"decommissioned", "operating"}
+    per = t.group_by(["units_group", "Bundesland"]).agg(pl.col("mw_proxy").sum(), pl.col("mw_allocated").sum())
     assert ((per["mw_proxy"] - per["mw_allocated"]).abs() < 1e-6).all()
     pb = pl.read_csv(csd.PROXY_BY_STATE, schema_overrides={"Bundesland": pl.String})
     flagged = set(pb.filter(pl.col("served_by_more_than_one_tso"))["Bundesland"].to_list())
@@ -214,3 +236,16 @@ def test_committed_allocation_reproduces():
     assert got["mw_allocated"].to_list() == pytest.approx(ref["mw_allocated"].to_list(), abs=1e-9)
     assert got.select(["Bundesland", "control_area", "units"]).rows() == ref.select(
         ["Bundesland", "control_area", "units"]).rows()
+
+
+def test_operating_proxy_units_are_allocated():
+    """The 669 operating units (2,423.2 MW) the snapshot puts on the state proxy are in the
+    allocation, and they match the units log."""
+    t = pl.read_csv(csd.STATE_ALLOCATION, schema_overrides={"Bundesland": pl.String}).filter(
+        pl.col("units_group") == "operating")
+    u = pl.read_csv(csd.UNITS_LOG, schema_overrides={"EinheitBetriebsstatus": pl.String}).filter(
+        (pl.col("EinheitBetriebsstatus") == "35") & (pl.col("control_area_source") == csd.SNAPSHOT_PROXY))
+    assert int(t["units"].sum()) == int(u["units"].item()) == 669
+    assert t["mw_proxy"].sum() == pytest.approx(float(u["mw"].item()), abs=1e-6)
+    assert round(float(u["mw"].item()), 1) == 2423.2
+    assert t["mw_allocated"].sum() == pytest.approx(t["mw_proxy"].sum(), abs=1e-6)

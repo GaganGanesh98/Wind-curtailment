@@ -1,5 +1,6 @@
 EinheitBetriebsstatus,control_area_source,units,mw,decommissioned_in_or_after_window
-35,snapshot,30440,71575.662907,0
+35,snapshot,29771,69152.50207700001,0
+35,snapshot state proxy,669,2423.1608300000003,0
 37,lokation,23,22.8,0
 37,state proxy,64,21.90692,0
 38,lokation,274,368.116,186

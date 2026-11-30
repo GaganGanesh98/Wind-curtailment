@@ -25,4 +25,15 @@ def test_movement_is_read_from_the_current_artifacts():
 
 def test_note_reports_verdict_changes_plainly():
     n = ssf.note()
-    assert ("unchanged" in n) == (not ssf.verdicts_changed())
+    vc = ssf.verdicts_changed(("verdict",))
+    assert ("Verdicts at the current B (reading B, 20 seeds): unchanged" in n) == (not vc)
+    assert ("Verdicts CHANGED" in n) == bool(vc)
+
+
+def test_both_reassignments_change_no_verdict_or_median():
+    """Decommissioned split-state units and operating proxy units together (30 Nov 2026): no
+    verdict and no breakdown median moves; only λ₆'s lowest seed breakdown under reading B
+    (0.01 -> 0.00). Bounds move by less than 0.001."""
+    assert ssf.verdicts_changed(("verdict", "breakdown")) == []
+    assert ssf.verdicts_changed(("range",)) == ["λ₆ range: 0.01 to 0.02 -> 0.00 to 0.02"]
+    assert float(ssf.movement()["abs_change"].max()) < 0.001
