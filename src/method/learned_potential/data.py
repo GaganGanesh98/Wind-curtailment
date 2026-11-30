@@ -112,9 +112,7 @@ def load_rows() -> pl.DataFrame:
                       pl.col("da_offshore_mw").alias("f_offshore_mw")])
              .collect())
     days = set(panel["berlin_date"].unique().to_list())
-    # Experiment 4 was fitted with the pre-docs/24 spread; kept so its committed artifacts
-    # reproduce. The energy spread changes `clean` only where a measure states 0 MWh.
-    rd = redispatch_qh(days, spread="stated_mean").filter(pl.col("area").is_in(list(cfg.AREAS)))
+    rd = redispatch_qh(days).filter(pl.col("area").is_in(list(cfg.AREAS)))
     hr, _ = load_projection(QS_DIR)
     hr = hr.filter(pl.col("area").is_in(list(cfg.AREAS))).select(["ts_utc", "area", pl.col("hr_mw").alias("h")])
     hol = national_holidays(range(2023, 2028))
