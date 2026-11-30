@@ -1,0 +1,40 @@
+quantity,value,commit
+"clean quarter-hours, 50Hertz, evaluation window",25217,4663507
+"clean quarter-hours, Amprion, history",54370,4663507
+"target quarter-hours without overlap (Amendment 1), 50Hertz",527,4663507
+"target quarter-hours without overlap (Amendment 1), Amprion",136,4663507
+"target quarter-hours without overlap (Amendment 1), TransnetBW",44,4663507
+"target quarter-hours without overlap (Amendment 1), pooled area rows",707,4663507
+"target quarter-hours without overlap (Amendment 1), aggregate (mean p over the areas)",55,4663507
+50Hertz negative-price quarter-hours with a clean look-alike,0.74317738791423,4663507
+"aggregate look-alike σ, naive F × constant",0.23584784124797198,4663507
+"aggregate look-alike σ, L1",0.23535845219091117,4663507
+"aggregate look-alike σ, L2",0.24211535313539898,4663507
+"aggregate look-alike σ, N1",0.2358110938658257,4663507
+"aggregate look-alike σ, F",0.23699548511169982,4663507
+"pooled look-alike σ, naive F × constant",0.43219845273266816,4663507
+"pooled look-alike σ, L1",0.3944790657326355,4663507
+"aggregate look-alike bias, L2 (S2)",-0.014736885128183295,4663507
+σ needed for a ±0.02 bias interval (L1),0.1392000748238798,4663507
+"N1 selection loss, 2 × 16",0.1586715281009674,4663507
+"N1 selection loss, 2 × 32",0.16561606526374817,4663507
+"N1 selection loss, 3 × 16",0.16252902150154114,4663507
+"N1 selection loss, 3 × 32",0.1734805405139923,4663507
+N1 chosen layers,2,4663507
+N1 chosen channels,16,4663507
+"b̂_H, aggregate, trimmed, corrected",0.26652396979856474,4663507
+"b̂_H, aggregate, trimmed, corrected, CI upper",0.3236176724717101,4663507
+"Â arm, λ₁ upper bound at B = 0",0.4794825542597847,4663507
+"Â arm, λ₂ lower bound at B = 0",0.17203399891066473,4663507
+"b̂_H budget, point (rounded up)",0.26,4663507
+"b̂_H budget, CI upper (rounded up)",0.3,4663507
+"Q0b D, 50Hertz+Amprion+TransnetBW",0.2892694079469102,4663507
+"Q0b D, 50Hertz",0.28660934895375123,4663507
+"Q0b D, Amprion",0.2943600827896302,4663507
+"Q0b D, TransnetBW",0.2860955309683825,4663507
+"Q0b D, TenneT",0.3106369895682327,4663507
+"Q0b verdict, 50Hertz+Amprion+TransnetBW",ADDS BACK,4663507
+"Q0b verdict, TenneT",ADDS BACK,4663507
+"gap share of H at price < 0, aggregate",0.31071498263884345,4663507
+"redispatch share of H at price < 0, aggregate (docs/07)",0.0338402264511298,4663507
+"bias of H against G + R, price ≥ 0",-0.000270252773460534,4663507

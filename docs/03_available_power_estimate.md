@@ -36,11 +36,11 @@ price ≥ 0, quality-assured series (`artifacts/available_power_estimate/adds_ba
 <!-- generated:available_power_adds_back -->
 | area | D | 95% interval | verdict |
 |---|---|---|---|
-| 50Hertz+Amprion+TransnetBW | +0.2893 | [+0.2484, +0.3344] | ADDS BACK |
-| 50Hertz | +0.2866 | [+0.2406, +0.3355] | ADDS BACK |
-| Amprion | +0.2944 | [+0.2563, +0.3365] | ADDS BACK |
-| TransnetBW | +0.2861 | [+0.2312, +0.3421] | ADDS BACK |
-| TenneT (excluded from the aggregate) | +0.3106 | [+0.2656, +0.3560] | ADDS BACK |
+| 50Hertz+Amprion+TransnetBW | +0.2919 | [+0.2508, +0.3369] | ADDS BACK |
+| 50Hertz | +0.2906 | [+0.2447, +0.3396] | ADDS BACK |
+| Amprion | +0.2946 | [+0.2566, +0.3367] | ADDS BACK |
+| TransnetBW | +0.2869 | [+0.2323, +0.3431] | ADDS BACK |
+| TenneT (excluded from the aggregate) | +0.3136 | [+0.2687, +0.3581] | ADDS BACK |
 <!-- /generated -->
 
 **Verdict (quoted):** "**ADDS BACK**, on the deciding aggregate and independently in every one of

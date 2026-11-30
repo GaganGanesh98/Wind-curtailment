@@ -297,6 +297,11 @@ def exp3_policy_rules() -> str:
     return _md(["rule", "commissioned", "trigger", "legal source (legal_basis column)"], rows)
 
 
+def _sc():
+    from src.experiments import spread_correction
+    return spread_correction
+
+
 TABLES = {"available_power_anchors": available_power_anchors,
           "available_power_adds_back": available_power_adds_back,
           "exp1_coverage": exp1_coverage, "exp1_informative": exp1_informative,
@@ -320,6 +325,10 @@ TABLES = {"available_power_anchors": available_power_anchors,
           "exp4_expectation": lambda: _lp().expectation_note(),
           "exp4_cnn_selection": lambda: _lp().cnn_selection_table(),
           "exp4_cnn_grid_edge": lambda: _lp().cnn_selection_note(),
+          "spread_correction_exp4": lambda: _sc().exp4_table(),
+          "spread_correction_exp4_note": lambda: _sc().exp4_note(),
+          "spread_correction_cnn_note": lambda: _sc().cnn_note(),
+          "spread_correction_q0b": lambda: _sc().q0b_table(),
           "exp4_cnn_trace": lambda: _lp().trace_table(),
           "exp4_cnn_trace_note": lambda: _lp().trace_note(),
           "exp4_criteria_step3": lambda: _lp().criteria(("L1", "L2", "N1")),

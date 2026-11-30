@@ -51,13 +51,10 @@ stays available as `spread="stated_mean"`. Test with a hand-computed measure:
 - Verdicts, breakdowns and sensitivity labels under M0 and M1: unchanged.
 <!-- /generated -->
 
-Artifacts built from R before this fix used the old spread and are not regenerated: Q0b's gap
-shares, the redispatch share of H quoted in `docs/07_limitations_and_future_work.md`, the
-`G + R` row of `artifacts/available_power_estimate/h_anchor_by_series.csv`, and docs/11b's
-masked cells. Two callers are pinned to `spread="stated_mean"` so their committed artifacts still
-reproduce: Experiment 4's data loader (`src/method/learned_potential/data.py`; its clean set uses
-only R > 0, which the fix changes only where a measure states zero energy) and figure 01
-(`src/figures.py`). Regenerating those artifacts under the fix is a follow-up.
+Artifacts built from R before this fix used the old spread. For a while two callers were pinned to
+`spread="stated_mean"` so their committed artifacts still reproduce: Experiment 4's data loader
+(`src/method/learned_potential/data.py`) and figure 01 (`src/figures.py`). The pin is now removed
+and the artifacts regenerated (section 9). docs/11b's masked cells still use the old spread.
 
 ## 2. Bootstrap seed noise (audit H1)
 
@@ -247,4 +244,81 @@ See `docs/27_era5_download_windows_note.md`. The untracked scripts are kept and 
 The two bit-for-bit tests the audit saw fail on Linux by one ulp pass unchanged on this machine and
 were not loosened. New tests: `tests/test_audit_redispatch_units.py`,
 `tests/test_audit_seed_noise.py`, `tests/test_audit_daily_shares.py`,
-`tests/test_audit_direct_estimator.py`, `tests/test_audit_rq1_label.py`.
+`tests/test_audit_direct_estimator.py`, `tests/test_audit_rq1_label.py`,
+`tests/test_spread_correction.py`.
+
+## 9. Legacy-spread pin removed (claude/52 item 1)
+
+The pin of section 1 (commit `13ab804`) is reverted. Experiment 4, figure 01, Q0b's gap shares and
+verdicts, the `G + R` row of `h_anchor_by_series.csv` and the redispatch share of H quoted in
+`docs/07_limitations_and_future_work.md` are regenerated with the corrected spread. The legacy
+values below are read from the artifacts as committed at `4663507`, the last commit before the
+regeneration (`artifacts/audit_fixes/spread_correction_old.csv`,
+`src/experiments/spread_correction.py`). The corrected values are read from the current artifacts.
+
+The Q0b verdicts are unchanged. Every Experiment 4 criterion is unchanged too (S1 passes, S2 and S3
+fail, S2 still selects L2). So are the bias-regime verdicts at the current B: the b̂_H budget's CI
+upper rounds up one step higher, but every reading tested at it still fails or holds as before. The
+CNN's selected architecture changed (`docs/12b_learned_potential_results.md`, appendix). Figure 01's
+PNG is byte-identical, because the redispatch column in its data file is not plotted.
+
+<!-- generated:spread_correction_exp4_note -->
+- **Clean set.** Removing the pin made 34 more area quarter-hours clean (50Hertz, evaluation window +33, Amprion, history +1): renewable reduction measures that fail the unit check and state zero energy no longer count as redispatch. Everything downstream of the clean set was refitted (domain classifier, L1, L2, N1, scoring, b̂_H, the Experiment 3 arm).
+<!-- /generated -->
+
+<!-- generated:spread_correction_cnn_note -->
+- **Architecture choice is not stable.** Correcting 34 redispatch quarter-hours changed every selection loss by 6–19% (6.6% to 18.7%, all lower) and flipped the chosen architecture from 2 × 16 to 3 × 32, so the CNN's architecture choice is not stable. 3 × 32 is the upper corner of the selection grid, so the selection is still at a grid edge, now the opposite one. The grid is not widened and the CNN is not refitted: it is an appendix model.
+<!-- /generated -->
+
+**Q0b and the H anchors**
+
+<!-- generated:spread_correction_q0b -->
+| quantity | legacy spread (pinned) | corrected spread | file, row |
+|---|---|---|---|
+| Q0b D, 50Hertz+Amprion+TransnetBW | 0.2893 | 0.2919 | `adds_back_verdicts.csv`, series = quality-assured, area = 50Hertz+Amprion+TransnetBW |
+| Q0b D, 50Hertz | 0.2866 | 0.2906 | `adds_back_verdicts.csv`, series = quality-assured, area = 50Hertz |
+| Q0b D, Amprion | 0.2944 | 0.2946 | `adds_back_verdicts.csv`, series = quality-assured, area = Amprion |
+| Q0b D, TransnetBW | 0.2861 | 0.2869 | `adds_back_verdicts.csv`, series = quality-assured, area = TransnetBW |
+| Q0b D, TenneT | 0.3106 | 0.3136 | `adds_back_verdicts.csv`, series = quality-assured, area = TenneT |
+| Q0b verdict, 50Hertz+Amprion+TransnetBW | ADDS BACK | ADDS BACK | `adds_back_verdicts.csv`, series = quality-assured, area = 50Hertz+Amprion+TransnetBW |
+| Q0b verdict, TenneT | ADDS BACK | ADDS BACK | `adds_back_verdicts.csv`, series = quality-assured, area = TenneT |
+| gap share of H at price < 0, aggregate | 0.3107 | 0.3145 | `gap_shares.csv`, series = quality-assured, area = 50Hertz+Amprion+TransnetBW, estimator = H, set = price < 0 |
+| redispatch share of H at price < 0, aggregate (docs/07) | 3.38% | 3.00% | `gap_shares.csv`, series = quality-assured, area = 50Hertz+Amprion+TransnetBW, estimator = H, set = price < 0 |
+| bias of H against G + R, price ≥ 0 | -0.0003 | -0.0013 | `h_anchor_by_series.csv`, anchor = H, G+R, series = quality-assured, sample = price >= 0 |
+<!-- /generated -->
+
+**Experiment 4 and the b̂_H budgets**
+
+<!-- generated:spread_correction_exp4 -->
+| quantity | legacy spread (pinned) | corrected spread | file, row |
+|---|---|---|---|
+| clean quarter-hours, 50Hertz, evaluation window | 25,217 | 25,250 | `clean_target_counts.csv`, area = 50Hertz, period = evaluation window |
+| clean quarter-hours, Amprion, history | 54,370 | 54,371 | `clean_target_counts.csv`, area = Amprion, period = history |
+| target quarter-hours without overlap (Amendment 1), 50Hertz | 527 | 522 | `domain_overlap.csv`, unit = 50Hertz |
+| target quarter-hours without overlap (Amendment 1), Amprion | 136 | 170 | `domain_overlap.csv`, unit = Amprion |
+| target quarter-hours without overlap (Amendment 1), TransnetBW | 44 | 71 | `domain_overlap.csv`, unit = TransnetBW |
+| target quarter-hours without overlap (Amendment 1), pooled area rows | 707 | 763 | `domain_overlap.csv`, unit = pooled area rows |
+| target quarter-hours without overlap (Amendment 1), aggregate (mean p over the areas) | 55 | 61 | `domain_overlap.csv`, unit = aggregate (mean p over the areas) |
+| 50Hertz negative-price quarter-hours with a clean look-alike | 74.3% | 74.6% | `overlap_diagnosis.csv`, area = 50Hertz |
+| aggregate look-alike σ, naive F × constant | 0.2358 | 0.2350 | `naive_baseline.csv`, subset = all look-alike, unit = three-area aggregate, metric = sigma (sd log G/Â) |
+| aggregate look-alike σ, L1 | 0.2354 | 0.2350 | `lookalike_scores.csv`, subset = all look-alike, model = L1, unit = three-area aggregate, metric = sigma (sd log G/Â) |
+| aggregate look-alike σ, L2 | 0.2421 | 0.2407 | `lookalike_scores.csv`, subset = all look-alike, model = L2, unit = three-area aggregate, metric = sigma (sd log G/Â) |
+| aggregate look-alike σ, N1 | 0.2358 | 0.2426 | `lookalike_scores.csv`, subset = all look-alike, model = N1, unit = three-area aggregate, metric = sigma (sd log G/Â) |
+| aggregate look-alike σ, F | 0.2370 | 0.2362 | `lookalike_scores.csv`, subset = all look-alike, model = F, unit = three-area aggregate, metric = sigma (sd log G/Â) |
+| pooled look-alike σ, naive F × constant | 0.4322 | 0.4298 | `naive_baseline.csv`, subset = all look-alike, unit = pooled area rows, metric = sigma (sd log G/Â) |
+| pooled look-alike σ, L1 | 0.3945 | 0.3918 | `lookalike_scores.csv`, subset = all look-alike, model = L1, unit = pooled area rows, metric = sigma (sd log G/Â) |
+| aggregate look-alike bias, L2 (S2) | -0.0147 | -0.0121 | `lookalike_scores.csv`, subset = all look-alike, model = L2, unit = three-area aggregate, metric = bias (mean log G/Â) |
+| σ needed for a ±0.02 bias interval (L1) | 0.139 | 0.140 | `expectation_before_n1.csv`, kind = sigma_needed, model = L1 |
+| N1 selection loss, 2 × 16 | 0.1587 | 0.1444 | `cnn_selection.csv`, layers = 2, channels = 16 |
+| N1 selection loss, 2 × 32 | 0.1656 | 0.1547 | `cnn_selection.csv`, layers = 2, channels = 32 |
+| N1 selection loss, 3 × 16 | 0.1625 | 0.1477 | `cnn_selection.csv`, layers = 3, channels = 16 |
+| N1 selection loss, 3 × 32 | 0.1735 | 0.1411 | `cnn_selection.csv`, layers = 3, channels = 32 |
+| N1 chosen layers | 2 | 3 | `cnn_selection.csv`, chosen = True |
+| N1 chosen channels | 16 | 32 | `cnn_selection.csv`, chosen = True |
+| b̂_H, aggregate, trimmed, corrected | 0.2665 | 0.2690 | `bias_budget.csv`, unit = three-area aggregate, arm = trimmed (primary) |
+| b̂_H, aggregate, trimmed, corrected, CI upper | 0.3236 | 0.3261 | `bias_budget.csv`, unit = three-area aggregate, arm = trimmed (primary) |
+| Â arm, λ₁ upper bound at B = 0 | 0.479 | 0.469 | `exp3_arm_readings.csv`, lam = L1 |
+| Â arm, λ₂ lower bound at B = 0 | 0.172 | 0.168 | `exp3_arm_readings.csv`, lam = L2 |
+| b̂_H budget, point (rounded up) | 0.26 | 0.26 | `verdicts.csv`, lam = L1 |
+| b̂_H budget, CI upper (rounded up) | 0.30 | 0.31 | `verdicts.csv`, lam = L1 |
+<!-- /generated -->

@@ -122,22 +122,22 @@ each value rounded up to the 0.01 grid. Pre-registered for the current model:
 <!-- generated:br_section7 -->
 | configuration | budget | reading | interval (median over seeds) | verdict |
 |---|---|---|---|---|
-| current model, daily shares, 20 seeds | b_hat_H trimmed point = 0.2518 → B = 0.26 | λ₁ informative (width < 0.25) | [0.099, 0.611] | fails (0/20 seeds) |
-| current model, daily shares, 20 seeds | b_hat_H trimmed point = 0.2518 → B = 0.26 | λ₂ ≥ 0.50 | [0.387, 0.881] | fails (0/20 seeds) |
-| current model, daily shares, 20 seeds | b_hat_H trimmed point = 0.2518 → B = 0.26 | λ₃ ≤ 0.75 | [0.000, 0.683] | holds (20/20 seeds) |
-| current model, daily shares, 20 seeds | b_hat_H trimmed point = 0.2518 → B = 0.26 | λ₆ ≤ 0.50 | [-1.000, 0.683] | fails (0/20 seeds) |
-| current model, daily shares, 20 seeds | b_hat_H trimmed upper CI = 0.2960 → B = 0.30 | λ₁ informative (width < 0.25) | [0.066, 0.625] | fails (0/20 seeds) |
-| current model, daily shares, 20 seeds | b_hat_H trimmed upper CI = 0.2960 → B = 0.30 | λ₂ ≥ 0.50 | [0.362, 0.887] | fails (0/20 seeds) |
-| current model, daily shares, 20 seeds | b_hat_H trimmed upper CI = 0.2960 → B = 0.30 | λ₃ ≤ 0.75 | [0.000, 0.694] | holds (20/20 seeds) |
-| current model, daily shares, 20 seeds | b_hat_H trimmed upper CI = 0.2960 → B = 0.30 | λ₆ ≤ 0.50 | [-1.000, 0.694] | fails (0/20 seeds) |
-| current model, daily shares, 20 seeds | b_hat_H untrimmed point = 0.2580 → B = 0.26 | λ₁ informative (width < 0.25) | [0.099, 0.611] | fails (0/20 seeds) |
-| current model, daily shares, 20 seeds | b_hat_H untrimmed point = 0.2580 → B = 0.26 | λ₂ ≥ 0.50 | [0.387, 0.881] | fails (0/20 seeds) |
-| current model, daily shares, 20 seeds | b_hat_H untrimmed point = 0.2580 → B = 0.26 | λ₃ ≤ 0.75 | [0.000, 0.683] | holds (20/20 seeds) |
-| current model, daily shares, 20 seeds | b_hat_H untrimmed point = 0.2580 → B = 0.26 | λ₆ ≤ 0.50 | [-1.000, 0.683] | fails (0/20 seeds) |
-| current model, daily shares, 20 seeds | b_hat_H untrimmed upper CI = 0.3026 → B = 0.31 | λ₁ informative (width < 0.25) | [0.058, 0.628] | fails (0/20 seeds) |
-| current model, daily shares, 20 seeds | b_hat_H untrimmed upper CI = 0.3026 → B = 0.31 | λ₂ ≥ 0.50 | [0.356, 0.888] | fails (0/20 seeds) |
-| current model, daily shares, 20 seeds | b_hat_H untrimmed upper CI = 0.3026 → B = 0.31 | λ₃ ≤ 0.75 | [0.000, 0.694] | holds (20/20 seeds) |
-| current model, daily shares, 20 seeds | b_hat_H untrimmed upper CI = 0.3026 → B = 0.31 | λ₆ ≤ 0.50 | [-1.000, 0.694] | fails (0/20 seeds) |
+| current model, daily shares, 20 seeds | b_hat_H trimmed point = 0.2569 → B = 0.26 | λ₁ informative (width < 0.25) | [0.099, 0.611] | fails (0/20 seeds) |
+| current model, daily shares, 20 seeds | b_hat_H trimmed point = 0.2569 → B = 0.26 | λ₂ ≥ 0.50 | [0.387, 0.881] | fails (0/20 seeds) |
+| current model, daily shares, 20 seeds | b_hat_H trimmed point = 0.2569 → B = 0.26 | λ₃ ≤ 0.75 | [0.000, 0.683] | holds (20/20 seeds) |
+| current model, daily shares, 20 seeds | b_hat_H trimmed point = 0.2569 → B = 0.26 | λ₆ ≤ 0.50 | [-1.000, 0.683] | fails (0/20 seeds) |
+| current model, daily shares, 20 seeds | b_hat_H trimmed upper CI = 0.3016 → B = 0.31 | λ₁ informative (width < 0.25) | [0.058, 0.628] | fails (0/20 seeds) |
+| current model, daily shares, 20 seeds | b_hat_H trimmed upper CI = 0.3016 → B = 0.31 | λ₂ ≥ 0.50 | [0.356, 0.888] | fails (0/20 seeds) |
+| current model, daily shares, 20 seeds | b_hat_H trimmed upper CI = 0.3016 → B = 0.31 | λ₃ ≤ 0.75 | [0.000, 0.694] | holds (20/20 seeds) |
+| current model, daily shares, 20 seeds | b_hat_H trimmed upper CI = 0.3016 → B = 0.31 | λ₆ ≤ 0.50 | [-1.000, 0.694] | fails (0/20 seeds) |
+| current model, daily shares, 20 seeds | b_hat_H untrimmed point = 0.2638 → B = 0.27 | λ₁ informative (width < 0.25) | [0.090, 0.615] | fails (0/20 seeds) |
+| current model, daily shares, 20 seeds | b_hat_H untrimmed point = 0.2638 → B = 0.27 | λ₂ ≥ 0.50 | [0.381, 0.883] | fails (0/20 seeds) |
+| current model, daily shares, 20 seeds | b_hat_H untrimmed point = 0.2638 → B = 0.27 | λ₃ ≤ 0.75 | [0.000, 0.691] | holds (20/20 seeds) |
+| current model, daily shares, 20 seeds | b_hat_H untrimmed point = 0.2638 → B = 0.27 | λ₆ ≤ 0.50 | [-1.000, 0.691] | fails (0/20 seeds) |
+| current model, daily shares, 20 seeds | b_hat_H untrimmed upper CI = 0.3086 → B = 0.31 | λ₁ informative (width < 0.25) | [0.058, 0.628] | fails (0/20 seeds) |
+| current model, daily shares, 20 seeds | b_hat_H untrimmed upper CI = 0.3086 → B = 0.31 | λ₂ ≥ 0.50 | [0.356, 0.888] | fails (0/20 seeds) |
+| current model, daily shares, 20 seeds | b_hat_H untrimmed upper CI = 0.3086 → B = 0.31 | λ₃ ≤ 0.75 | [0.000, 0.694] | holds (20/20 seeds) |
+| current model, daily shares, 20 seeds | b_hat_H untrimmed upper CI = 0.3086 → B = 0.31 | λ₆ ≤ 0.50 | [-1.000, 0.694] | fails (0/20 seeds) |
 <!-- /generated -->
 
 ## 6. Deviations
@@ -162,22 +162,22 @@ Reported as extras; none of them changes a verdict.
 <!-- generated:br_section7_reading_b -->
 | configuration | budget | reading | interval (median over seeds) | verdict |
 |---|---|---|---|---|
-| reading B, daily shares, 20 seeds | b_hat_H trimmed point = 0.2518 → B = 0.26 | λ₁ informative (width < 0.25) | [0.074, 0.633] | fails (0/20 seeds) |
-| reading B, daily shares, 20 seeds | b_hat_H trimmed point = 0.2518 → B = 0.26 | λ₂ ≥ 0.50 | [0.336, 0.921] | fails (0/20 seeds) |
-| reading B, daily shares, 20 seeds | b_hat_H trimmed point = 0.2518 → B = 0.26 | λ₃ ≤ 0.75 | [0.000, 0.776] | fails (0/20 seeds) |
-| reading B, daily shares, 20 seeds | b_hat_H trimmed point = 0.2518 → B = 0.26 | λ₆ ≤ 0.50 | [-1.000, 0.776] | fails (0/20 seeds) |
-| reading B, daily shares, 20 seeds | b_hat_H trimmed upper CI = 0.2960 → B = 0.30 | λ₁ informative (width < 0.25) | [0.035, 0.644] | fails (0/20 seeds) |
-| reading B, daily shares, 20 seeds | b_hat_H trimmed upper CI = 0.2960 → B = 0.30 | λ₂ ≥ 0.50 | [0.291, 0.923] | fails (0/20 seeds) |
-| reading B, daily shares, 20 seeds | b_hat_H trimmed upper CI = 0.2960 → B = 0.30 | λ₃ ≤ 0.75 | [0.000, 0.793] | fails (0/20 seeds) |
-| reading B, daily shares, 20 seeds | b_hat_H trimmed upper CI = 0.2960 → B = 0.30 | λ₆ ≤ 0.50 | [-1.000, 0.793] | fails (0/20 seeds) |
-| reading B, daily shares, 20 seeds | b_hat_H untrimmed point = 0.2580 → B = 0.26 | λ₁ informative (width < 0.25) | [0.074, 0.633] | fails (0/20 seeds) |
-| reading B, daily shares, 20 seeds | b_hat_H untrimmed point = 0.2580 → B = 0.26 | λ₂ ≥ 0.50 | [0.336, 0.921] | fails (0/20 seeds) |
-| reading B, daily shares, 20 seeds | b_hat_H untrimmed point = 0.2580 → B = 0.26 | λ₃ ≤ 0.75 | [0.000, 0.776] | fails (0/20 seeds) |
-| reading B, daily shares, 20 seeds | b_hat_H untrimmed point = 0.2580 → B = 0.26 | λ₆ ≤ 0.50 | [-1.000, 0.776] | fails (0/20 seeds) |
-| reading B, daily shares, 20 seeds | b_hat_H untrimmed upper CI = 0.3026 → B = 0.31 | λ₁ informative (width < 0.25) | [0.026, 0.646] | fails (0/20 seeds) |
-| reading B, daily shares, 20 seeds | b_hat_H untrimmed upper CI = 0.3026 → B = 0.31 | λ₂ ≥ 0.50 | [0.278, 0.924] | fails (0/20 seeds) |
-| reading B, daily shares, 20 seeds | b_hat_H untrimmed upper CI = 0.3026 → B = 0.31 | λ₃ ≤ 0.75 | [0.000, 0.794] | fails (0/20 seeds) |
-| reading B, daily shares, 20 seeds | b_hat_H untrimmed upper CI = 0.3026 → B = 0.31 | λ₆ ≤ 0.50 | [-1.000, 0.794] | fails (0/20 seeds) |
+| reading B, daily shares, 20 seeds | b_hat_H trimmed point = 0.2569 → B = 0.26 | λ₁ informative (width < 0.25) | [0.074, 0.633] | fails (0/20 seeds) |
+| reading B, daily shares, 20 seeds | b_hat_H trimmed point = 0.2569 → B = 0.26 | λ₂ ≥ 0.50 | [0.336, 0.921] | fails (0/20 seeds) |
+| reading B, daily shares, 20 seeds | b_hat_H trimmed point = 0.2569 → B = 0.26 | λ₃ ≤ 0.75 | [0.000, 0.776] | fails (0/20 seeds) |
+| reading B, daily shares, 20 seeds | b_hat_H trimmed point = 0.2569 → B = 0.26 | λ₆ ≤ 0.50 | [-1.000, 0.776] | fails (0/20 seeds) |
+| reading B, daily shares, 20 seeds | b_hat_H trimmed upper CI = 0.3016 → B = 0.31 | λ₁ informative (width < 0.25) | [0.026, 0.646] | fails (0/20 seeds) |
+| reading B, daily shares, 20 seeds | b_hat_H trimmed upper CI = 0.3016 → B = 0.31 | λ₂ ≥ 0.50 | [0.278, 0.924] | fails (0/20 seeds) |
+| reading B, daily shares, 20 seeds | b_hat_H trimmed upper CI = 0.3016 → B = 0.31 | λ₃ ≤ 0.75 | [0.000, 0.794] | fails (0/20 seeds) |
+| reading B, daily shares, 20 seeds | b_hat_H trimmed upper CI = 0.3016 → B = 0.31 | λ₆ ≤ 0.50 | [-1.000, 0.794] | fails (0/20 seeds) |
+| reading B, daily shares, 20 seeds | b_hat_H untrimmed point = 0.2638 → B = 0.27 | λ₁ informative (width < 0.25) | [0.063, 0.636] | fails (0/20 seeds) |
+| reading B, daily shares, 20 seeds | b_hat_H untrimmed point = 0.2638 → B = 0.27 | λ₂ ≥ 0.50 | [0.326, 0.922] | fails (0/20 seeds) |
+| reading B, daily shares, 20 seeds | b_hat_H untrimmed point = 0.2638 → B = 0.27 | λ₃ ≤ 0.75 | [0.000, 0.784] | fails (0/20 seeds) |
+| reading B, daily shares, 20 seeds | b_hat_H untrimmed point = 0.2638 → B = 0.27 | λ₆ ≤ 0.50 | [-1.000, 0.784] | fails (0/20 seeds) |
+| reading B, daily shares, 20 seeds | b_hat_H untrimmed upper CI = 0.3086 → B = 0.31 | λ₁ informative (width < 0.25) | [0.026, 0.646] | fails (0/20 seeds) |
+| reading B, daily shares, 20 seeds | b_hat_H untrimmed upper CI = 0.3086 → B = 0.31 | λ₂ ≥ 0.50 | [0.278, 0.924] | fails (0/20 seeds) |
+| reading B, daily shares, 20 seeds | b_hat_H untrimmed upper CI = 0.3086 → B = 0.31 | λ₃ ≤ 0.75 | [0.000, 0.794] | fails (0/20 seeds) |
+| reading B, daily shares, 20 seeds | b_hat_H untrimmed upper CI = 0.3086 → B = 0.31 | λ₆ ≤ 0.50 | [-1.000, 0.794] | fails (0/20 seeds) |
 <!-- /generated -->
 
 **Reading A at B_A** (the branch not selected; current model, B_A rounded up to the grid):
@@ -196,8 +196,8 @@ Reported as extras; none of them changes a verdict.
 <!-- generated:exp4_naive -->
 | unit (all look-alike rows) | σ: F × constant (naive) | σ: L1 | σ: L2 | σ: N1 (appendix) | σ: F |
 |---|---|---|---|---|---|
-| three-area aggregate | 0.2358 [0.1945, 0.2773] | 0.2354 [0.1944, 0.2773] | 0.2421 [0.2004, 0.2854] | 0.2358 [0.1962, 0.2762] | 0.2370 [0.1953, 0.2790] |
-| pooled area rows | 0.4322 [0.3847, 0.4809] | 0.3945 [0.3553, 0.4348] | 0.4005 [0.3625, 0.4384] | 0.4139 [0.3721, 0.4554] | 0.4333 [0.3855, 0.4821] |
+| three-area aggregate | 0.2350 [0.1933, 0.2780] | 0.2350 [0.1931, 0.2792] | 0.2407 [0.1989, 0.2830] | 0.2426 [0.2007, 0.2870] | 0.2362 [0.1943, 0.2795] |
+| pooled area rows | 0.4298 [0.3822, 0.4785] | 0.3918 [0.3521, 0.4321] | 0.3974 [0.3588, 0.4355] | 0.4199 [0.3744, 0.4644] | 0.4308 [0.3830, 0.4794] |
 <!-- /generated -->
 
 ## 8. What this means for the verdicts

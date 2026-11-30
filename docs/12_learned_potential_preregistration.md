@@ -115,11 +115,11 @@ score p > 0.99 (no clean quarter-hour resembles them) is:
 
 | unit | share without overlap |
 |---|---|
-| 50Hertz | 25.7% (527 of 2,052) |
-| Amprion | 6.6% |
-| TransnetBW | 2.1% |
-| pooled area rows | 11.5% (707 of 6,156) |
-| three-area aggregate | 2.7% (55 of 2,052) |
+| 50Hertz | 25.4% (522 of 2,052) |
+| Amprion | 8.3% |
+| TransnetBW | 3.5% |
+| pooled area rows | 12.4% (763 of 6,156) |
+| three-area aggregate | 3.0% (61 of 2,052) |
 
 The pre-registration did not name the unit for this check. This amendment does not choose
 the unit after the fact. The check is treated as failed in every unit above 10%, which is
@@ -128,7 +128,7 @@ the unit after the fact. The check is treated as failed in every unit above 10%,
 ### Why it happened
 
 The 50Hertz target quarter-hours without overlap are sunny middays. Their median day-ahead
-solar forecast is 10.7 GW and 77% of them carry renewable redispatch. The clean 50Hertz
+solar forecast is 10.7 GW and 78% of them carry renewable redispatch. The clean 50Hertz
 quarter-hours have a median solar forecast of 0 GW. The clean-set rule R = 0 removes these
 middays because R includes distribution-cluster redispatch, which is mostly solar (Phase 6).
 The learned model therefore has no training labels in the region where the target hours sit.
@@ -141,7 +141,7 @@ Target set: price < 0. The overlap threshold (p > 0.99) is unchanged.
 
 **C2. Primary estimand: target quarter-hours with overlap.** b̂_H is computed over target
 quarter-hours with out-of-fold p ≤ 0.99. Its scope is stated as these quarter-hours only.
-For 50Hertz this is 74.3% of its negative-price quarter-hours. The look-alike correction and
+For 50Hertz this is 74.6% of its negative-price quarter-hours. The look-alike correction and
 the bootstrap are unchanged and run on the same trimmed set.
 
 **C3. Sensitivity arm: untrimmed.** b̂_H and B̂ are also computed over all target quarter-hours,
@@ -175,3 +175,9 @@ share per area is reported next to each value.
 Allowed and forbidden inputs, models, hyperparameter grids, folds, look-alike set, metrics,
 success criteria S1 to S3, model selection rule and the downstream comparison.
 <!-- /generated -->
+
+**Note (30 November 2026).** The amendment text above is generated from the artifacts, which now use
+the corrected redispatch spread (`docs/24_audit_fixes.md` section 9), so its counts and shares are
+the regenerated ones. The step-1 values this amendment was written from are in that section's
+table. The units above 10% are the same (50Hertz and the pooled area rows), so the amendment's
+decisions are unchanged.
