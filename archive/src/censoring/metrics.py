@@ -10,7 +10,8 @@ Errors are reported in **relative** terms as well as MW. The kill test also show
 that an MW-only comparison across subsamples is a scale artefact: the negative-quarter-
 hour bias looked much larger in windy periods (-2,402 MW against -1,684 MW) purely
 because the forecast base was 39% higher. In relative terms the two were
-indistinguishable, -9.3% against -9.1%, which is what turned out to matter.
+indistinguishable, -9.3% against -9.1% (onshore + offshore; onshore only -10.2% overall,
+docs/24_audit_fixes.md), which is what turned out to matter.
 """
 
 from __future__ import annotations

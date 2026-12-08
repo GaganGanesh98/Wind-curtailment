@@ -276,10 +276,15 @@ def cnn_selection_note() -> str:
     lay = sorted({g["layers"] for g in cfg.CNN_GRID})
     ch = sorted({g["channels"] for g in cfg.CNN_GRID})
     e = lambda v, s: "lower" if v == s[0] else ("upper" if v == s[-1] else "inner")    # noqa: E731
+    el, ec = e(r["layers"], lay), e(r["channels"], ch)
+    corner = {("lower", "lower"): ("the smallest configuration in the pre-registered grid",
+                                   "a smaller network outside it"),
+              ("upper", "upper"): ("the largest configuration in the pre-registered grid",
+                                   "a larger network outside it")}.get(
+        (el, ec), ("on the edge of the pre-registered grid", "a network outside it"))
     return (f"- **Grid edge.** The selection chose {r['layers']} layers and {r['channels']} channels: the "
-            f"{e(r['layers'], lay)} edge of the layers axis and the {e(r['channels'], ch)} edge of the "
-            f"channels axis, the smallest configuration in the pre-registered grid. The grid is not changed "
-            f"and nothing was retuned; a smaller network outside it might have scored better.")
+            f"{el} edge of the layers axis and the {ec} edge of the channels axis, {corner[0]}. The grid "
+            f"is not changed and nothing was retuned; {corner[1]} might have scored better.")
 
 
 def selected_model() -> str:
@@ -394,7 +399,8 @@ def limitations_text() -> str:
         "redispatch) removes sunny middays there.",
         f"- **The sunny-day look-alike set is thin:** {sunny_days} days at the three-area aggregate, so the "
         "learned potential is barely checked under the conditions where negative prices occur.",
-        f"- **N1's validation curves are unstable** in all {n_unst} fits, so its early-stopping epoch is "
+        f"- **N1's validation curves are unstable** in "
+        f"{'all ' + str(n_unst) if n_unst == t.height else f'{n_unst} of {t.height}'} fits, so its early-stopping epoch is "
         "driven largely by noise in the validation loss.",
     ])
 

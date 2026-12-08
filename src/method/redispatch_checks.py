@@ -22,6 +22,8 @@ import csv
 from datetime import datetime
 from pathlib import Path
 
+from src.method.projection_and_redispatch import fails_unit_check
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 EXPORT = (REPO_ROOT / "data" / "raw" / "netztransparenz"
           / "redispatch_2025-10-01_2026-10-28_UTC_dl2026-10-29.csv")
@@ -58,7 +60,7 @@ def checks(path: Path = EXPORT) -> list[dict]:
         e = datetime.strptime(f"{r['ENDE_DATUM']} {r['ENDE_UHRZEIT']}", "%d.%m.%Y %H:%M")
         hours = (e - s).total_seconds() / 3600.0
         energy = _num(r["GESAMTE_ARBEIT_MWH"])
-        if abs(_num(r["MITTLERE_LEISTUNG_MW"]) * hours - energy) > TOLERANCE * max(1.0, energy):
+        if fails_unit_check(_num(r["MITTLERE_LEISTUNG_MW"]), energy, hours, TOLERANCE):
             bad += 1
     out = [{"check": "unit_check", "item": "mean MW x duration vs MWh, more than 2% apart",
             "count": bad, "of": len(re_red), "share": bad / len(re_red),

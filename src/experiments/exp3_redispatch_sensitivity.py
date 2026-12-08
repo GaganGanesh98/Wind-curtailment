@@ -214,8 +214,9 @@ def table_samples() -> str:
 def table_rule() -> str:
     s = pl.read_csv(SUMMARY, infer_schema_length=None)
     dg = _diag()
-    out = ["| reading | arm | interval at B = 0 | holds at B = 0 | breakdown B | change against headline | sensitive |",
-           "|---|---|---|---|---|---|---|"]
+    from src.experiments.audit_fixes import direct_cell
+    out = ["| reading | arm | interval at B = 0 | direct estimate: band mean of ĉ [day-block 95% CI], B = 0 (valid only under the day-ahead-only exposure model; not valid under reading B) | holds at B = 0 | breakdown B | change against headline | sensitive |",
+           "|---|---|---|---|---|---|---|---|"]
     for r in s.iter_rows(named=True):
         lam = r["lam"]
         days = f" ({dg[r['arm']]['n_deep_event_days']} event days)" if lam == "L2" else ""
@@ -228,6 +229,7 @@ def table_rule() -> str:
             parts.append(f"breakdown {r['breakdown_move']:+.2f}")
             change, sens = "; ".join(parts), ("yes" if r["sensitive"] else "no")
         out.append(f"| {r['reading']} | {r['arm']} | [{r['lo_B0']:.4f}, {r['hi_B0']:.4f}]{days} "
+                   f"| {direct_cell(lam, 0.0, r['arm'], places=4)} "
                    f"| {'yes' if r['holds_B0'] else 'no'} | {r['breakdown_B']} | {change} | {sens} |")
     return "\n".join(out)
 

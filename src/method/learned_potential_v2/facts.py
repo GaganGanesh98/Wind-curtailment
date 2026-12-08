@@ -113,7 +113,7 @@ def units() -> pl.DataFrame:
     """Every onshore unit in the raw XML that is not only planned, with its control area:
     the register's grid-connection control area where the processed table has it (as in
     Experiment 3), the Bundesland proxy otherwise (`area_is_proxy`)."""
-    from src.method.ingest_mastr import BUNDESLAND_TO_TSO, SPLIT_STATES
+    from src.method.ingest_mastr import BUNDESLAND_TO_TSO, register_tso_shares, split_states
     rows = []
     for _, el in ET.iterparse(cfg.MASTR_DIR / "EinheitenWind.xml"):
         if el.tag == "EinheitWind":
@@ -129,7 +129,11 @@ def units() -> pl.DataFrame:
         pl.col("Inbetriebnahmedatum").str.to_date(strict=False).alias("commissioned"),
         pl.col("DatumEndgueltigeStilllegung").str.to_date(strict=False).alias("decommissioned"),
         pl.col("DatumBeginnVoruebergehendeStilllegung").str.to_date(strict=False).alias("paused_from"))
-    proc = pl.read_parquet(cfg.MASTR_PROCESSED).select(
+    processed = pl.read_parquet(cfg.MASTR_PROCESSED)
+    # States served by more than one TSO, read from the register itself (as on main since the
+    # audit fixes), not the old hard-coded list.
+    split = sorted(split_states(register_tso_shares(processed)))
+    proc = processed.select(
         "EinheitMastrNummer", pl.col("control_area").alias("_ca"),
         pl.col("control_area_is_proxy").alias("_proxy"))
     state_tso = {k: v[1] for k, v in BUNDESLAND_TO_TSO.items()}
@@ -137,7 +141,7 @@ def units() -> pl.DataFrame:
         pl.coalesce(pl.col("_ca"), pl.col("Bundesland").replace_strict(state_tso, default=None))
         .alias("area"),
         pl.when(pl.col("_ca").is_not_null()).then(pl.col("_proxy"))
-        .otherwise(pl.col("Bundesland").is_in(list(SPLIT_STATES))).alias("area_is_proxy"))
+        .otherwise(pl.col("Bundesland").is_in(split)).alias("area_is_proxy"))
     return u.drop("_ca", "_proxy")
 
 

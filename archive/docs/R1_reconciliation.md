@@ -80,6 +80,8 @@ Preserved byte-for-byte at
 | 50Hertz | −832.7, [−1,207.6, −500.3], −14.1% | −818.7, [−989.7, −659.2], −14.4% |
 | Amprion | −431.3, [−624.4, −257.2], −13.1% | −339.3, [−438.2, −250.1], −10.9% |
 | **TenneT DE** | −325.9, [−838.3, **+137.6**], **not significant** | −575.6, [−799.2, −361.8], **significant** |
+
+Label (29 Nov 2026, audit M6): these are onshore + offshore. The DE −9.1% is onshore only −10.2% [−13.9, −6.4] (`docs/24_audit_fixes.md`).
 | TransnetBW | −94.4, [−132.4, −57.6], −24.9% | −70.2, [−90.1, −51.2], −19.4% |
 
 The point estimates move modestly. **The consequential change is TenneT**, which goes

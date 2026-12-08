@@ -246,11 +246,17 @@ def exp3_results() -> str:
         else:
             tested, hb, hi, bk = "none pre-registered", "—", "—", "—"
         verdict = r["verdict"] + (f"; {r['sub_label']}" if r["sub_label"] else "")
-        rows.append([SYM[lam], QTY[lam], interval, f"{n['n_qh']:,} / {n['n_event_days']}",
-                     tested, hb, hi, bk, f"{r['real_H_k']}/{r['real_H_n']}", verdict])
+        from src.experiments.audit_fixes import direct_cell
+        d0 = direct_cell(lam)
+        dB = (direct_cell(lam, float(rd[lam]["largest_B_holds"]))
+              if lam in rd and rd[lam]["largest_B_holds"] is not None else d0)
+        rows.append([SYM[lam], QTY[lam], interval, d0, f"{n['n_qh']:,} / {n['n_event_days']}",
+                     tested, hb, hi, dB, bk, f"{r['real_H_k']}/{r['real_H_n']}", verdict])
     return _md(["quantity", "what it is", "full-window interval, H, B = 0",
+                "direct estimate: band mean of ĉ [day-block 95% CI], B = 0 (valid only under the day-ahead-only exposure model; not valid under reading B)",
                 "quarter-hours / event days", "pre-registered reading tested",
-                "largest B at which it holds", "interval at that B", "breakdown B",
+                "largest B at which it holds", "interval at that B",
+                "direct estimate: CI hull over b in [−B, B] at that B (valid only under the day-ahead-only exposure model; not valid under reading B)", "breakdown B",
                 "informative months, H", "monthly verdict (C0 rule)"], rows)
 
 
@@ -291,6 +297,11 @@ def exp3_policy_rules() -> str:
     return _md(["rule", "commissioned", "trigger", "legal source (legal_basis column)"], rows)
 
 
+def _sc():
+    from src.experiments import spread_correction
+    return spread_correction
+
+
 TABLES = {"available_power_anchors": available_power_anchors,
           "available_power_adds_back": available_power_adds_back,
           "exp1_coverage": exp1_coverage, "exp1_informative": exp1_informative,
@@ -314,6 +325,15 @@ TABLES = {"available_power_anchors": available_power_anchors,
           "exp4_expectation": lambda: _lp().expectation_note(),
           "exp4_cnn_selection": lambda: _lp().cnn_selection_table(),
           "exp4_cnn_grid_edge": lambda: _lp().cnn_selection_note(),
+          "spread_correction_exp4": lambda: _sc().exp4_table(),
+          "spread_correction_exp4_note": lambda: _sc().exp4_note(),
+          "spread_correction_cnn_note": lambda: _sc().cnn_note(),
+          "spread_correction_q0b": lambda: _sc().q0b_table(),
+          "spread_correction_amendment1": lambda: _sc().amendment1_rule(),
+          "split_state_movement": lambda: __import__("src.experiments.split_state_fix",
+                                                     fromlist=["table"]).table(),
+          "split_state_note": lambda: __import__("src.experiments.split_state_fix",
+                                                 fromlist=["note"]).note(),
           "exp4_cnn_trace": lambda: _lp().trace_table(),
           "exp4_cnn_trace_note": lambda: _lp().trace_note(),
           "exp4_criteria_step3": lambda: _lp().criteria(("L1", "L2", "N1")),
@@ -351,7 +371,28 @@ TABLES = {"available_power_anchors": available_power_anchors,
           "exp4b_redispatch": lambda: _e4bf().redispatch_text(),
           "exp4b_clean": lambda: _e4bf().clean_text(),
           "exp4b_fleet": lambda: _e4bf().fleet_text(),
-          "exp4b_dwd": lambda: _e4bf().dwd_text()}
+          "exp4b_dwd": lambda: _e4bf().dwd_text(),
+          **{k: (lambda k=k: _af().TABLES[k]()) for k in (
+              "audit_redispatch", "audit_seeds_mc", "audit_seeds_b0", "audit_seeds_breakdowns",
+              "audit_eps_table", "audit_shares_values", "audit_shares_b0", "audit_direct",
+              "audit_shares_proxy_by_state", "audit_shares_state_allocation", "audit_shares_operating_proxy",
+              "audit_rq1")}}
+
+
+TABLES.update({k: (lambda k=k: _brr().TABLES[k]()) for k in (
+    "br_bands_agg", "br_bands_areas", "br_intraday", "br_decision", "br_readings", "br_near_zero",
+    "br_section7", "br_section7_reading_b", "br_reading_a", "br_verdicts_06b", "exp4_naive",
+    "br_idaep_split")})
+
+
+def _brr():
+    from src.experiments import bias_regime_report
+    return bias_regime_report
+
+
+def _af():
+    from src.experiments import audit_fixes_report
+    return audit_fixes_report
 
 
 def _lp():

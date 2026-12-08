@@ -21,12 +21,13 @@ w_k of each rule-table cohort, per control area and for DE.
 
 Two things the reader must know
 -------------------------------
-1. **The control area is a proxy.** MaStR records the federal state, not the TSO.
-   The grid-connection point that would give the TSO directly lives in tables this
-   ingest does not fetch. States are mapped to control areas on the conventional
-   assignment, and three states are genuinely split between TSOs
-   (see `BUNDESLAND_TO_TSO`), so those are assigned to their majority TSO and the
-   error is recorded rather than hidden.
+1. **The control area comes from the grid-connection point where the register has it.**
+   With `--regelzone`, each unit's control area is the `RegelzoneNetzanschlusspunkt` of its
+   Lokation (`fetch_regelzonen`). Units without one fall back to the federal-state proxy
+   `BUNDESLAND_TO_TSO`, which assigns each state to one TSO. Which states are served by more
+   than one TSO is read from the register itself (`register_tso_shares`, `split_states`):
+   a state is split when its register-mapped capacity sits in more than one control area.
+   The capacity exposed to the proxy in those states is reported, not hidden.
 2. **Rule 19's STOP condition is evaluated here.** The cohort flag for an award
    value is the presence of a `Zuschlagsnummer`, and the fill rate is measured by
    *capacity* over the group that must carry one -- wind above 750 kW commissioned
@@ -64,9 +65,9 @@ BETRIEBSSTATUS_LABEL = {
     "37": "Voruebergehend stillgelegt", "38": "Endgueltig stillgelegt",
 }
 
-# Federal state -> control area. A PROXY: MaStR gives the state, not the TSO.
-# Brandenburg, Lower Saxony and Hesse are genuinely split between control areas;
-# each is assigned to its majority TSO and the resulting error is reported.
+# Federal state -> control area. A PROXY, used only where the register gives no
+# grid-connection control area. Each state goes to one TSO; which states are in fact
+# served by more than one is read from the register (`split_states`), not listed here.
 BUNDESLAND_TO_TSO = {
     "1400": ("Brandenburg", "50Hertz"),
     "1401": ("Berlin", "50Hertz"),
@@ -86,11 +87,6 @@ BUNDESLAND_TO_TSO = {
     "1415": ("Thueringen", "50Hertz"),
     "1416": ("Ausschliessliche Wirtschaftszone", "OFFSHORE_EEZ"),
 }
-# States genuinely split between control areas. **[VERIFY]** -- this list is a
-# working assumption, not a sourced fact. The right fix is not a better guess but
-# the grid-connection point: MaStR's Lokationen / Netzanschlusspunkte tables give
-# the actual network operator, and this ingest does not fetch them. Until then the
-# per-control-area split is approximate and the affected share is reported.
 # Control-area codes as they appear in RegelzoneNetzanschlusspunkt, read from
 # Katalogwerte.xml in this snapshot. This is the REAL control area of the grid
 # connection point, so it supersedes the federal-state proxy wherever it is present.
@@ -101,7 +97,26 @@ REGELZONE_CODE = {
     "1001572": "TransnetBW",
 }
 
-SPLIT_STATES = {"1403", "1405", "1408", "1402"}  # Bayern, Hessen, Niedersachsen, BW
+
+
+def register_tso_shares(units: pl.DataFrame) -> pl.DataFrame:
+    """Each federal state's capacity share per control area, from the register's own
+    grid-connection data: units whose control area is not the state proxy.
+
+    Columns Bundesland, control_area, share (sums to 1 per state). `units` needs Bundesland,
+    control_area, control_area_is_proxy and net_kw, as in the processed snapshot.
+    """
+    reg = units.filter(~pl.col("control_area_is_proxy") & pl.col("control_area").is_not_null())
+    return (reg.group_by(["Bundesland", "control_area"]).agg(pl.col("net_kw").sum().alias("kw"))
+               .with_columns((pl.col("kw") / pl.col("kw").sum().over("Bundesland")).alias("share"))
+               .select(["Bundesland", "control_area", "share"])
+               .sort(["Bundesland", "share"], descending=[False, True]))
+
+
+def split_states(shares: pl.DataFrame) -> set[str]:
+    """States whose register-mapped capacity sits in more than one control area."""
+    n = shares.group_by("Bundesland").agg(pl.col("control_area").n_unique().alias("n"))
+    return set(n.filter(pl.col("n") > 1)["Bundesland"].to_list())
 
 EINHEIT_FIELDS = (
     "EinheitMastrNummer", "EegMaStRNummer", "LokationMaStRNummer", "Inbetriebnahmedatum",
@@ -242,7 +257,6 @@ def build(snapshot_dir: Path) -> pl.DataFrame:
         pl.col("Bundesland").replace_strict(
             {k: v[0] for k, v in BUNDESLAND_TO_TSO.items()}, default=None
         ).alias("state"),
-        pl.col("Bundesland").is_in(list(SPLIT_STATES)).alias("state_split_between_tsos"),
         (pl.col("PilotAnlage") == "1").alias("pilot"),
         pl.col("Zuschlagsnummer").is_not_null().alias("has_zuschlagsnummer"),
         (pl.col("AusschreibungZuschlag") == "1").alias("tender_awarded"),
@@ -442,11 +456,7 @@ def main() -> None:
           .sort("kw", descending=True).iter_rows()
     ):
         print(f"  {str(area):<14}{cap / 1e6:7.2f} GW  {n:>7,} units")
-    split_cap = float(df.filter(pl.col("state_split_between_tsos"))["net_kw"].sum() or 0)
-    print(f"  of which in states genuinely split between TSOs: "
-          f"{split_cap / 1e6:.2f} GW "
-          f"({split_cap / float(df['net_kw'].sum()) * 100:.1f}% -- assigned to the "
-          f"majority TSO, so the per-area split is approximate)")
+    print("  (federal-state proxy; split states are read from the register with --regelzone)")
 
     if args.regelzone:
         print("\nResolving the real control area from Netzanschlusspunkte "
@@ -483,6 +493,13 @@ def main() -> None:
               f"not capacity the proxy got wrong.")
         # Cohort shares and everything downstream now key on the real control area.
         df = df.drop("control_area").rename({"control_area_final": "control_area"})
+        split = split_states(register_tso_shares(df))
+        df = df.with_columns(pl.col("Bundesland").is_in(sorted(split)).alias("state_split_between_tsos"))
+        exposed = float(df.filter(pl.col("state_split_between_tsos") & pl.col("control_area_is_proxy"))
+                        ["net_kw"].sum() or 0)
+        print(f"  states served by more than one TSO in the register: "
+              f"{sorted(BUNDESLAND_TO_TSO[b][0] for b in split)}; capacity there still on the "
+              f"proxy: {exposed / 1e6:.2f} GW")
         df.write_parquet(out)
         print(f"  rewrote {out} with regelzone_code")
 

@@ -298,6 +298,24 @@ def hirth_audit_data() -> pl.DataFrame:
                           .alias("_o")).sort("_o").drop("_o")
 
 
+BIAS_REGIME = ART / "bias_regime"
+GAP_BANDS = ("> 40", "(20, 40]", "(10, 20]", "(5, 10]", "[0, 5]", "< 0")
+GAP_UNITS = ("50Hertz+Amprion+TransnetBW", "50Hertz", "Amprion", "TransnetBW")
+
+
+def gap_by_band_regime_data() -> pl.DataFrame:
+    """Figure 19: H's gap −mean log(G/H) by day-ahead price band, per unit, all rows and
+    no-redispatch rows, with day-block 95% CIs (median over 20 seeds; docs/26)."""
+    d = pl.read_csv(BIAS_REGIME / "gap_by_band.csv", infer_schema_length=None).filter(
+        pl.col("band").is_in(list(GAP_BANDS)))
+    d = d.select(["unit", "sample", "band", "n_qh", "n_days", "n_g_nonpositive", "gap", "gap_lo",
+                  "gap_hi"])
+    return d.with_columns(pl.col("unit").replace_strict({u: i for i, u in enumerate(GAP_UNITS)})
+                          .alias("_u"), pl.col("band").replace_strict(
+                              {b: i for i, b in enumerate(GAP_BANDS)}).alias("_b")
+                          ).sort(["_u", "sample", "_b"]).drop(["_u", "_b"])
+
+
 CAPTIONS = {
     "01_motivation_event_day": (
         "Motivation. {day} (Easter Sunday) is the largest-error negative-price event-day of the "
@@ -450,6 +468,15 @@ CAPTIONS = {
         "artifacts/hirth_audit/claim_verdicts.csv (variant headline, weighting unweighted; columns "
         "claim_id, class, hirth_value, lower_B0, upper_B0, comparison_B, lower_at_comparison_bias, "
         "upper_at_comparison_bias, verdict_B0, verdict_at_comparison_bias, n_event_days)."),
+    "19_bias_regime_gap_by_band": (
+        "H's gap to G by day-ahead price band (docs/25, audit-triggered): −mean log(G/H) with "
+        "day-block 95% intervals (median over 20 bootstrap seeds), Experiment 3 window and "
+        "quarter-hours, per control area and for the three-area aggregate; all rows and rows with "
+        "no renewable redispatch (aggregate: none in any of the three areas). The dotted line is "
+        "the aggregate's p > 20 anchor in no-redispatch rows. TransnetBW: log statistics on its "
+        "G > 0 rows ({n_tbw} quarter-hours with G = 0 left out; docs/26).",
+        "artifacts/bias_regime/gap_by_band.csv (columns unit, sample, band, n_qh, n_days, "
+        "n_g_nonpositive, gap, gap_lo, gap_hi)."),
 }
 
 
@@ -871,6 +898,32 @@ def make_all(out: Path) -> list[Path]:
         cb = d["comparison_B"].unique().to_list()
         assert len(cb) == 1
         save(fig, "18_hirth_audit", d, cb=f"{cb[0]:g}")
+
+    if (BIAS_REGIME / "gap_by_band.csv").exists():
+        d = gap_by_band_regime_data()
+        anchor = pl.read_csv(BIAS_REGIME / "gap_by_band.csv", infer_schema_length=None).filter(
+            (pl.col("unit") == GAP_UNITS[0]) & (pl.col("sample") == "no-redispatch rows")
+            & (pl.col("band") == "p > 20")).row(0, named=True)
+        fig, axes = plt.subplots(2, 2, figsize=(12, 8.5), sharey=True)
+        x = np.arange(len(GAP_BANDS))
+        for ax, u in zip(axes.ravel(), GAP_UNITS):
+            for k, (sample, col, dx) in enumerate((("all rows", BLUE, -0.12),
+                                                   ("no-redispatch rows", VERMILION, 0.12))):
+                q = d.filter((pl.col("unit") == u) & (pl.col("sample") == sample))
+                ax.errorbar(x + dx, q["gap"], yerr=[q["gap"] - q["gap_lo"], q["gap_hi"] - q["gap"]],
+                            fmt="o", color=col, capsize=3, label=sample)
+            ax.axhline(anchor["gap"], color="black", lw=0.8, ls=":")
+            ax.axhline(0, color=GREY, lw=0.6)
+            ax.set_xticks(x, ["> 40", "20–40", "10–20", "5–10", "0–5", "< 0"])
+            ax.set_title("three-area aggregate" if u == GAP_UNITS[0] else u)
+        for ax in axes[1]:
+            ax.set_xlabel("day-ahead price band, €/MWh")
+        for ax in axes[:, 0]:
+            ax.set_ylabel("gap −mean log(G/H)")
+        axes[0, 0].legend(frameon=False, loc="upper left")
+        n_tbw = int(d.filter((pl.col("unit") == "TransnetBW") & (pl.col("sample") == "all rows"))
+                    ["n_g_nonpositive"].sum())
+        save(fig, "19_bias_regime_gap_by_band", d, n_tbw=n_tbw)
     return written
 
 

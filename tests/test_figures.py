@@ -157,3 +157,12 @@ def test_fig18_hirth_audit_matches_verdicts():
     assert (d["lower_at_comparison_bias"] <= d["lower_B0"]).all()
     assert (d["upper_at_comparison_bias"] >= d["upper_B0"]).all()
     _same(d, _committed("18_hirth_audit"))
+
+
+def test_fig19_bias_regime_matches_its_artifact():
+    d = mf.gap_by_band_regime_data()
+    assert d.height == 4 * 2 * 6
+    agg = d.filter((pl.col("unit") == "50Hertz+Amprion+TransnetBW") & (pl.col("band") == "[0, 5]")
+                   & (pl.col("sample") == "no-redispatch rows"))
+    assert agg["n_qh"][0] == 340
+    _same(d, _committed("19_bias_regime_gap_by_band"))

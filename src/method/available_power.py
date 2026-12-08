@@ -60,8 +60,11 @@ def git_head() -> str:
 # ----------------------------------------------------------------------- data
 
 
-def load_frames(series: str) -> dict[str, pl.DataFrame]:
-    """Per area: price, G, F, H and R on common quarter-hours inside the window."""
+def load_frames(series: str, redispatch_spread: str = "energy") -> dict[str, pl.DataFrame]:
+    """Per area: price, G, F, H and R on common quarter-hours inside the window.
+
+    `redispatch_spread` is passed to `redispatch_qh`: "energy" (default since docs/24) or
+    "stated_mean", the spread every artifact committed before docs/24 was built with."""
     hr_dir, (d0, d1) = SERIES[series]
     hr, empty = load_projection(hr_dir)
     panel = (pl.scan_parquet(PANEL_PATH)
@@ -71,7 +74,7 @@ def load_frames(series: str) -> dict[str, pl.DataFrame]:
                       "act_onshore_mw", "da_onshore_mw"])
              .collect())
     days = set(panel["berlin_date"].unique().to_list())
-    rd = redispatch_qh(days)
+    rd = redispatch_qh(days, spread=redispatch_spread)
     out: dict[str, pl.DataFrame] = {}
     for area in AREAS:
         p = panel.filter(pl.col("area") == area).drop("area")

@@ -4,6 +4,11 @@ Pre-registration `docs/Q0b_preregistration.md`, commit **`06de287`**, committed 
 series was fetched and before any number below existed. Every figure is re-derived from
 its artifact by `tests/test_reported_numbers.py` under `pytest`.
 
+**Correction, 30 November 2026.** Sections 1 to 6 are the original run. Its redispatch series
+used the legacy spread, which mis-allocates measures that fail the unit check. Section 7 gives
+every value re-run with the corrected spread. The checks in
+`archive/checks/test_archived_numbers.py` now test the corrected values. The verdicts are unchanged.
+
 ## 1. Verdict
 
 **ADDS BACK**, on the deciding aggregate and independently in every one of the four
@@ -148,3 +153,58 @@ Two facts from the same run that bear on that label, in
    On the aggregate the whole of `R` is 3.4% of `H`, which bounds how much that can matter.
 3. **TenneT's verdict is reported and does not decide**, under T-D(vii).
 4. **The window stops on 28 October 2026** because the redispatch export does.
+
+## 7. Correction (30 November 2026): the corrected redispatch spread
+
+The redispatch export states each measure's mean MW, its duration and its energy. In 1,322 of
+7,067 renewable reduction measures, mean MW × duration and the stated MWh are more than 2% apart.
+The original run spread every measure at its stated mean MW. The corrected run spreads a measure
+that fails this check at energy / duration (`docs/24_audit_fixes.md` sections 1 and 9). This
+changes R, and so every gap share above, since the gap is P − G − R. Re-run on the same window
+with the same code otherwise; `artifacts/available_power_estimate/adds_back_verdicts.csv` and
+`gap_shares.csv`, quality-assured series. Original → corrected:
+
+| quantity | original | corrected |
+|---|---|---|
+| D, 50Hertz + Amprion + TransnetBW (decides) | +0.2893 [+0.2484, +0.3344] | +0.2919 [+0.2508, +0.3369] |
+| D, 50Hertz | +0.2866 [+0.2406, +0.3355] | +0.2906 [+0.2447, +0.3396] |
+| D, Amprion | +0.2944 [+0.2563, +0.3365] | +0.2946 [+0.2566, +0.3367] |
+| D, TransnetBW | +0.2861 [+0.2312, +0.3421] | +0.2869 [+0.2323, +0.3431] |
+| D, TenneT (excluded) | +0.3106 [+0.2656, +0.3560] | +0.3136 [+0.2687, +0.3581] |
+| D, operational aggregate | +0.3616 [+0.2889, +0.4375] | +0.3653 [+0.2951, +0.4393] |
+| forecast D, aggregate | +0.1033 [+0.0567, +0.1444] | +0.1071 [+0.0618, +0.1475] |
+| forecast D, 50Hertz, CI | [−0.0028, +0.1117] | [+0.0043, +0.1174] |
+| forecast D, TenneT | −0.0018 [−0.0889, +0.0730] | +0.0067 [−0.0750, +0.0774] |
+| H gap share, price ≥ 0 | 0.0214 [0.0174, 0.0259] | 0.0226 [0.0185, 0.0271] |
+| H gap share, price > 5 | 0.0157 | 0.0168 |
+| H gap share, price < 0 | 0.3107 [0.2693, 0.3542] | 0.3145 [0.2730, 0.3585] |
+| H gap share, band (−5, 0) | 0.2469 [0.2201, 0.2786] | 0.2505 [0.2234, 0.2823] |
+| H gap share, band (−20, −5] | 0.4025 [0.3362, 0.4560] | 0.4057 [0.3403, 0.4592] |
+| H gap share, band (−50, −20] | 0.5453 [0.4757, 0.5808] | 0.5468 [0.4785, 0.5819] |
+| H gap share, band ≤ −50 | 0.6799 [0.5810, 0.7326] | 0.6902 [0.5974, 0.7381] |
+| F gap share, price ≥ 0 / > 5 / < 0 | −0.0101 / −0.0106 / 0.0933 | −0.0089 / −0.0095 / 0.0983 |
+| F gap share, bands shallow to deep | 0.0493, 0.1125, 0.2681, 0.5296 | 0.0539, 0.1172, 0.2706, 0.5447 |
+| H / F at price < 0 | 3.33 | 3.20 |
+| R / H, aggregate, price < 0 / ≥ 0 | 3.38% / 1.65% | 3.00% / 1.53% |
+| R / H, TenneT, price < 0 / ≥ 0 | 13.55% / 12.79% | 12.35% / 11.89% |
+| TenneT gap share, price ≥ 0 | −0.0691 | −0.0601 |
+
+Event-day counts, bands with data and every verdict are unchanged: ADDS BACK on the deciding
+aggregate and in every area, INDETERMINATE on the operational series. The Q0b row of
+`archive/docs/C1_conclusions_table.md`, rebuilt from the artifacts, now quotes the corrected D. Clause B still passes
+strictly (0.251, 0.406, 0.547, 0.690). The sentences above that the corrected values change:
+
+- **§2, 3.3 times.** The projection's negative-price gap is now 3.2 times the forecast's.
+- **§2, 50Hertz forecast.** The forecast's CI in 50Hertz no longer includes zero
+  ([+0.0043, +0.1174]), so the forecast's D is now positive in 50Hertz too. In TenneT the
+  forecast still shows no difference (its CI still spans zero).
+- **§2, F's 9.3%** is now 9.8%; the projection's 31% is unchanged at that rounding.
+- **§3, a twentieth.** This was already wrong in the original: 3.38% against 31.07% is about a
+  ninth. Corrected, redispatch is 3.00% of H against a 31.45% gap, about a tenth. The conclusion
+  that it cannot account for the gap stands.
+- **§3, TenneT roughly 13%** at positive prices is now about 12% (11.89%). Its positive-price
+  gap share stays negative (−0.0601).
+- **§6 item 2, 3.4% of H** is now 3.0%.
+- **§2, Hirth comparison.** The deepest band is now 0.69. Hirth's range is 0.25 to 0.61, so
+  the deepest band lies above it. It already did in the original (0.68), and the sentence
+  "sit in that range" was wrong there too. The comparison stays context only.

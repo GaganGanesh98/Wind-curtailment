@@ -13,7 +13,7 @@ Why the latent head is multiplicative
 -------------------------------------
 The RQ1 kill test found the day-ahead over-forecast behaves as a roughly constant
 proportional haircut -- -9.1% overall against -9.3% in windy quarter-hours, with
-almost fully overlapping confidence intervals -- not as a fixed MW offset. A
+almost fully overlapping confidence intervals (onshore + offshore; onshore only -10.2% [-13.9, -6.4], docs/24_audit_fixes.md) -- not as a fixed MW offset. A
 multiplicative head encodes that directly. The additive alternative
 A = F + g(x) is kept as an ablation (spec section 2 / Phase 4), not as the default.
 
@@ -289,7 +289,8 @@ class MechanismAwareM1(nn.Module):
 
         Multiplicative is the default and the spec's form, because the kill test
         found the over-forecast behaves as a roughly constant ~9% proportional
-        haircut (-9.1% overall against -9.3% in windy quarter-hours) rather than a
+        haircut (-9.1% overall against -9.3% in windy quarter-hours; onshore + offshore,
+        onshore only -10.2%, docs/24_audit_fixes.md) rather than a
         fixed MW offset. The additive form exists to test that claim rather than
         assert it, and is clamped at zero because negative available power is not a
         thing.

@@ -123,15 +123,57 @@ def load_projection(hr_dir: Path = HR_DIR) -> tuple[pl.DataFrame, dict[str, int]
     return pl.DataFrame(rows), empty
 
 
-def redispatch_qh(days: set[str]) -> pl.DataFrame:
+#: Tolerance of the unit check (`redispatch_checks.unit_check`): a measure whose stated mean MW
+#: times its duration is more than 2% away from its stated MWh fails the check.
+UNIT_CHECK_TOLERANCE = 0.02
+SPREADS = ("energy", "stated_mean")
+
+
+def fails_unit_check(mean_mw: float, energy_mwh: float, hours: float,
+                     tolerance: float = UNIT_CHECK_TOLERANCE) -> bool:
+    """True if mean MW x duration and the stated MWh are more than `tolerance` apart."""
+    return abs(mean_mw * hours - energy_mwh) > tolerance * max(1.0, energy_mwh)
+
+
+def measure_mw(mean_mw: float, energy_mwh: float, hours: float,
+               spread: str = "energy") -> float:
+    """The MW a measure is spread at over its quarter-hours.
+
+    `spread="energy"` (default, audit fix M3, docs/24): a measure that fails the unit check is
+    spread at energy / actual duration, so the series carries the stated MWh; a measure that
+    passes keeps its stated mean MW (the two agree to 2%). The export's mean MW is a mean over
+    the measure's active intervals, so for the long measures that fail the check, mean MW x the
+    full span overstates the energy (median ratio MWh / (MW x h) 0.75).
+
+    `spread="stated_mean"` is the behaviour before 29 Nov 2026: the stated mean MW for every
+    measure. Every committed artifact built from R before docs/24 used it.
+    """
+    if spread not in SPREADS:
+        raise ValueError(f"unknown spread {spread!r}; known: {SPREADS}")
+    if spread == "stated_mean" or hours <= 0.0:
+        return float(mean_mw) if spread == "stated_mean" else 0.0
+    if fails_unit_check(mean_mw, energy_mwh, hours):
+        return float(energy_mwh) / hours
+    return float(mean_mw)
+
+
+def _num_de(raw) -> float:
+    return float(str(raw).replace(".", "").replace(",", "."))
+
+
+def redispatch_qh(days: set[str], spread: str = "energy") -> pl.DataFrame:
     """Onshore wind redispatch reduction in MW, per control area and quarter-hour.
 
-    Each measure is spread evenly over the quarter-hours it covers at its mean
-    power, which is the only allocation the export supports -- it gives a start, an
-    end and a mean, not a profile.
+    Each measure is spread evenly over the quarter-hours it covers, which is the only
+    allocation the export supports -- it gives a start, an end, a mean MW and an energy, not a
+    profile. The MW it is spread at is `measure_mw(..., spread)`: by default the stated mean
+    MW, except for measures failing the unit check, which are spread at energy / duration.
+    Timestamps in the export are UTC (`ZEITZONE_VON`/`ZEITZONE_BIS`).
     """
     from src.method.redispatch_reader import find_input, parse_measures
 
+    if spread not in SPREADS:
+        raise ValueError(f"unknown spread {spread!r}; known: {SPREADS}")
     m = parse_measures(find_input())
     m = (m.filter(pl.col("carrier").str.contains("(?i)erneuerbar"))
            .filter(pl.col("direction").str.contains("(?i)reduzier"))
@@ -140,9 +182,18 @@ def redispatch_qh(days: set[str]) -> pl.DataFrame:
     unmapped = set(m["instructing"].to_list()) - set(DIRECT_TSO)
     if unmapped:
         raise ValueError(f"Unmapped TSO {sorted(unmapped)} (hard rule 12)")
+    return spread_measures(m.iter_rows(named=True), days, spread)
 
+
+def spread_measures(records, days: set[str] | None, spread: str = "energy") -> pl.DataFrame:
+    """Spread parsed measures onto the UTC quarter-hour grid (the core of `redispatch_qh`).
+
+    `records` are dicts with start_date, start_time, end_date, end_time (dd.mm.yyyy, HH:MM,
+    UTC), mean_mw, energy_mwh (German number format) and instructing. `days=None` keeps every
+    measure; otherwise a measure is kept if it starts or ends on one of `days`.
+    """
     out: dict[tuple[str, int], float] = {}
-    for r in m.iter_rows(named=True):
+    for r in records:
         try:
             sd = datetime.strptime(f"{r['start_date']} {r['start_time']}",
                                    "%d.%m.%Y %H:%M").replace(tzinfo=timezone.utc)
@@ -150,13 +201,21 @@ def redispatch_qh(days: set[str]) -> pl.DataFrame:
                                    "%d.%m.%Y %H:%M").replace(tzinfo=timezone.utc)
         except (ValueError, TypeError):
             continue
-        if sd.date().isoformat() not in days and ed.date().isoformat() not in days:
+        if days is not None and (sd.date().isoformat() not in days
+                                 and ed.date().isoformat() not in days):
             continue
-        mw = str(r["mean_mw"]).replace(".", "").replace(",", ".")
         try:
-            mw = float(mw)
+            mean = _num_de(r["mean_mw"])
         except ValueError:
             continue
+        try:
+            energy = _num_de(r["energy_mwh"])
+        except (ValueError, KeyError, TypeError):
+            if spread == "energy":
+                continue
+            energy = float("nan")
+        hours = (ed - sd).total_seconds() / 3600.0
+        mw = measure_mw(mean, energy, hours, spread)
         area = DIRECT_TSO[r["instructing"]]
         t = int(sd.timestamp() * 1000) // QH_MS * QH_MS
         end_ms = int(ed.timestamp() * 1000)

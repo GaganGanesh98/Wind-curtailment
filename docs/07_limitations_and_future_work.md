@@ -14,7 +14,7 @@
   Netztransparenz export; in the three areas 62% of its energy is distribution-cluster aggregates (which
   carry solar), 27% offshore wind parks and 11% substations (`artifacts/available_power_estimate/redispatch_checks.csv`).
   Q0b's and the kill test's redispatch controls therefore over-subtract, which makes their conclusions
-  conservative, and the 3.38% redispatch share of H at negative prices is an upper bound that
+  conservative, and the 3.00% redispatch share of H at negative prices is an upper bound that
   includes non-wind. Open: 1,322 of 7,067 renewable reduction measures fail the check that mean MW times
   duration equals the stated MWh (more than 2% apart).
 <!-- /generated -->
@@ -40,9 +40,9 @@
 
 <!-- generated:exp4_limitations -->
 - **Experiment 4 rests on assumption A1:** conditional on the price-free inputs, available power does not depend on the price. It cannot be proven from data; the look-alike check and the overlap report are the only evidence offered.
-- **Overlap is incomplete in 50Hertz:** only 74.3% of its negative-price quarter-hours have a clean look-alike, because the clean-set rule (no renewable redispatch) removes sunny middays there.
+- **Overlap is incomplete in 50Hertz:** only 74.6% of its negative-price quarter-hours have a clean look-alike, because the clean-set rule (no renewable redispatch) removes sunny middays there.
 - **The sunny-day look-alike set is thin:** 7 days at the three-area aggregate, so the learned potential is barely checked under the conditions where negative prices occur.
-- **N1's validation curves are unstable** in all 16 fits, so its early-stopping epoch is driven largely by noise in the validation loss.
+- **N1's validation curves are unstable** in 15 of 16 fits, so its early-stopping epoch is driven largely by noise in the validation loss.
 <!-- /generated -->
 
 **Future work**
@@ -50,5 +50,5 @@
   idea; its first gate failed, `archive/docs/K_results.md`).
 - Validate against ground truth where unit-level availability is published (AEMO, ERCOT).
 <!-- generated:exp4_future_work -->
-- Finer price-free weather inputs (for example station wind or numerical weather fields) for the learned potential, judged against the σ target: its aggregate look-alike σ would need to fall from about 0.235 to about 0.139 before H's bias at negative prices can be bounded.
+- Finer price-free weather inputs (for example station wind or numerical weather fields) for the learned potential, judged against the σ target: its aggregate look-alike σ would need to fall from about 0.235 to about 0.140 before H's bias at negative prices can be bounded.
 <!-- /generated -->

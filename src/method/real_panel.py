@@ -101,13 +101,30 @@ def _region_shares(cohorts, region: str) -> np.ndarray:
     return v / v.sum()
 
 
-def load_panel(region: str = AREA, potential: str = "F"):
+def daily_shares_t(cohort_ids, region: str, bdate: np.ndarray) -> np.ndarray:
+    """(K, T) day-varying capacity shares (`cohort_shares_daily`), NaN outside their dates."""
+    from src.method.cohort_shares_daily import END, START, load_daily, shares_matrix
+    areas = ("50Hertz", "Amprion", "TransnetBW", "TenneT") if region == AREA else THREE_AREA.split("+")
+    bd = np.asarray(bdate).astype(str)
+    inside = (bd >= START.isoformat()) & (bd <= END.isoformat())
+    out = np.full((len(cohort_ids), bd.size), np.nan)
+    out[:, inside] = shares_matrix(load_daily(), list(cohort_ids), areas, bd[inside])
+    return out
+
+
+def load_panel(region: str = AREA, potential: str = "F", shares: str = "static"):
     """Price, potential, output and dates for the window, with theta per setting.
 
     Defaults reproduce P3 (`region = DE`, `potential = F`). Q5 calls it with the
     three-area region and `potential` F or H; theta, prices and the clock stay national
     (the rules and prices are), and only G, the potential and the shares change.
+
+    `shares="daily"` (audit H3, docs/24) adds `shares_t`, the (K, T) day-varying shares, and
+    sets `shares` to their mean over the kept negative-price quarter-hours (used only where
+    one share per cohort is needed). The default "static" is the pre-registered snapshot.
     """
+    if shares not in ("static", "daily"):
+        raise ValueError(f"unknown shares {shares!r}")
     if region not in (AREA, THREE_AREA) or potential not in POTENTIALS:
         raise ValueError(f"unknown region {region!r} or potential {potential!r}")
     if region == AREA and potential != "F":
@@ -141,21 +158,42 @@ def load_panel(region: str = AREA, potential: str = "F"):
                                  price_all)
     runlen = np.stack([clock.qh_run_length / 4.0 if c.clock == QH_CLOCK
                        else clock.hour_run_length.astype(float) for c in cohorts])
+    ids = tuple(c.cohort_id for c in cohorts)
+    extra = {}
+    if shares == "daily":
+        st = daily_shares_t(ids, region, bdate)
+        neg = keep & (price_all < 0)
+        if not np.isfinite(st[:, keep]).all():
+            raise ValueError("day-varying shares missing on a kept quarter-hour")
+        extra = {"shares_t": st, "shares_static": _region_shares(cohorts, region)}
     return {
+        **extra,
         "cohorts": cohorts, "theta_for": theta_for, "price": price_all, "f": f, "g": g,
         "bdate": bdate, "keep": keep, "runlen": runlen,
-        "shares": _region_shares(cohorts, region),
+        "shares": (_region_shares(cohorts, region) if shares == "static"
+                   else extra["shares_t"][:, neg].mean(axis=1)),
         "area": region, "potential": potential,
-        "ids": tuple(c.cohort_id for c in cohorts),
+        "ids": ids,
         "ts_utc": obs["ts_utc"].to_numpy(),        # for masks joined on time (docs/11)
         "n_dropped_non_finite": int((~finite & (bdate >= MTU15_FIRST_DELIVERY_DAY)
                                      & mv_mask).sum()),
     }
 
 
-def run_arm(panel, setting: str, sel: np.ndarray, label: str, recalibrate: bool) -> list[dict]:
-    """One (award setting, period, c_hat) arm."""
+def arm_problem(panel, setting: str, sel: np.ndarray, label: str, recalibrate: bool) -> dict:
+    """Everything `run_arm` builds before eps: design, point fit, functionals.
+
+    Split out of `run_arm` on 29 Nov 2026 (docs/24) so that eps can be varied -- over bootstrap
+    seeds, percentiles or blocks -- without rebuilding the design; `run_arm` is exactly
+    `arm_rows(arm_problem(...), eps from the pre-registered bootstrap)`, bit for bit.
+
+    If the panel carries `shares_t`, (K, T) day-varying capacity shares aligned to the panel
+    (audit H3), X uses them row by row and lambda-4 weights each quarter-hour by that day's
+    shares; the static `shares` are then the mean over the arm's negative-price quarter-hours,
+    used only where a single share per cohort is needed (lambda-5, the collinearity report).
+    """
     ids, shares = panel["ids"], panel["shares"]
+    shares_t = panel.get("shares_t")
     price = panel["price"][sel]
     f, g = panel["f"][sel], panel["g"][sel]
     bdate = panel["bdate"][sel]
@@ -163,6 +201,7 @@ def run_arm(panel, setting: str, sel: np.ndarray, label: str, recalibrate: bool)
     s = (price[None, :] < theta).astype(float)
     depth = np.maximum(0.0, theta - price[None, :]) * s
     runlen = panel["runlen"][:, sel]
+    w_design = shares if shares_t is None else shares_t[:, sel]
 
     c_hat_full = 1.0 - g / np.maximum(f, 1e-9)        # f is the potential: F, or H in Q5
     offset = 0.0
@@ -181,34 +220,44 @@ def run_arm(panel, setting: str, sel: np.ndarray, label: str, recalibrate: bool)
         "preregistration_commit": PREREG_COMMIT,
     }
     if not (s > 0).any():
-        return [{**base, "lam": "ALL", "defined": False, "note": "no exposed quarter-hour"}]
+        return {"base": base, "failed": [{**base, "lam": "ALL", "defined": False,
+                                          "note": "no exposed quarter-hour"}]}
 
-    design = build_design(s, depth, shares, runlen, cohort_ids=ids)
+    design = build_design(s, depth, w_design, runlen, cohort_ids=ids)
     level = fx.run_levels(design, runlen, s)
     rows = design.rows
     c_hat = c_hat_full[rows]
     comp = compress_rows(design.X, c_hat)
     pf = point_fit(design, c_hat, comp)
     if pf["r"] is None:
-        return [{**base, "lam": "ALL", "defined": False,
-                 "note": f"point fit failed: {pf['status']}"}]
-    eps_info = epsilon_from_bootstrap(design, c_hat, bdate[rows], pf["r"])
-    eps = eps_info["eps"]
-    rank_s = exposure_rank(s)
-    dups = duplicate_groups(s, list(ids), shares, depth)
-    exact_cap = sum(gp.capacity_share for gp in dups if gp.is_exact)
-    exact_members = "|".join("+".join(gp.members) for gp in dups if gp.is_exact)
-
+        return {"base": base, "failed": [{**base, "lam": "ALL", "defined": False,
+                                          "note": f"point fit failed: {pf['status']}"}]}
     specs = {
         "L1": fx.band_mean(design, price, -20.0, -5.0),
         "L2": fx.band_mean(design, price, -np.inf, -50.0),
         "L3": fx.cohort_mean(design, s, depth, level, L3_COHORT),
-        "L4": fx.group_mean(design, s, depth, level, shares, COLLINEAR_PAIR),
+        "L4": fx.group_mean(design, s, depth, level, w_design, COLLINEAR_PAIR),
         "L5": fx.threshold_to_zero_energy(design, s, depth, level, shares, price, f,
                                           L5_COHORT),
         "L7": fx.cohort_mean(design, s, depth, level, L7_COHORT),
     }
     specs["L6"] = fx.difference(specs["L3"], specs["L4"])
+    return {"base": base, "failed": None, "design": design, "c_hat": c_hat, "comp": comp,
+            "pf": pf, "specs": specs, "s": s, "depth": depth, "shares": shares,
+            "days": bdate[rows], "price_rows": price[rows], "ids": ids}
+
+
+def arm_rows(prob: dict, eps_info: dict) -> list[dict]:
+    """The seven functionals' identified sets at `eps_info["eps"]` (the second half of run_arm)."""
+    if prob["failed"] is not None:
+        return prob["failed"]
+    base, design, c_hat, comp, pf = (prob[k] for k in ("base", "design", "c_hat", "comp", "pf"))
+    s, depth, shares, ids, specs = (prob[k] for k in ("s", "depth", "shares", "ids", "specs"))
+    eps = eps_info["eps"]
+    rank_s = exposure_rank(s)
+    dups = duplicate_groups(s, list(ids), shares, depth)
+    exact_cap = sum(gp.capacity_share for gp in dups if gp.is_exact)
+    exact_members = "|".join("+".join(gp.members) for gp in dups if gp.is_exact)
 
     common = {
         **base, "eps": eps, "rms_point": pf["rms_residual"], "rms_floor": comp.rms_floor,
@@ -223,7 +272,8 @@ def run_arm(panel, setting: str, sel: np.ndarray, label: str, recalibrate: bool)
     }
 
     out = []
-    for name in ("L1", "L2", "L3", "L4", "L5", "L6", "L7"):
+    names = ("L1", "L2", "L3", "L4", "L5", "L6", "L7")
+    for name in names + tuple(k for k in specs if k not in names):   # extras: docs/26
         spec = specs[name]
         row = {**common, "lam": name, "defined": bool(spec.get("defined")),
                "n_qh_lam": int(spec.get("n_qh", 0)), "note": spec.get("note", ""),
@@ -243,6 +293,16 @@ def run_arm(panel, setting: str, sel: np.ndarray, label: str, recalibrate: bool)
                     "status_lo": iv["status_lo"], "status_hi": iv["status_hi"]})
         out.append(row)
     return out
+
+
+def run_arm(panel, setting: str, sel: np.ndarray, label: str, recalibrate: bool) -> list[dict]:
+    """One (award setting, period, c_hat) arm, at the pre-registered eps."""
+    prob = arm_problem(panel, setting, sel, label, recalibrate)
+    if prob["failed"] is not None:
+        return prob["failed"]
+    eps_info = epsilon_from_bootstrap(prob["design"], prob["c_hat"], prob["days"],
+                                      prob["pf"]["r"])
+    return arm_rows(prob, eps_info)
 
 
 def main() -> None:

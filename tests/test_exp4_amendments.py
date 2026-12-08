@@ -38,10 +38,13 @@ def test_amendment_counts_match_step1():
                                            / "domain_overlap.csv").iter_rows(named=True)}
     d = {r["area"]: r for r in pl.read_csv(REPO_ROOT / "artifacts" / "exp4_learned_potential"
                                            / "overlap_diagnosis.csv").iter_rows(named=True)}
+    # corrected redispatch spread (docs/24 section 9); step 1 had 527, 707, 55 and 74.3%
     assert (o["50Hertz"]["n_no_overlap"], o["pooled area rows"]["n_no_overlap"],
-            o["aggregate (mean p over the areas)"]["n_no_overlap"]) == (527, 707, 55)
+            o["aggregate (mean p over the areas)"]["n_no_overlap"]) == (522, 763, 61)
     assert d["50Hertz"]["n_target_no_overlap"] == o["50Hertz"]["n_no_overlap"]
-    assert round(d["50Hertz"]["share_target_with_overlap"] * 100, 1) == 74.3
+    assert round(d["50Hertz"]["share_target_with_overlap"] * 100, 1) == 74.6
+    # Amendment 1's decision: the check fails in every unit above 10%, the same units as at step 1
+    assert {u for u, r in o.items() if r["share_no_overlap"] > 0.10} == {"50Hertz", "pooled area rows"}
 
 
 def test_trim_threshold_reuses_the_overlap_constant():

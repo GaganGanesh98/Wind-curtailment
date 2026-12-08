@@ -1,0 +1,9 @@
+grid,lam,reading,n_seeds,holds_B0_all_seeds,holds_B0_n_seeds,breakdown_seed42,breakdown_median,breakdown_min,breakdown_max,distinct_breakdowns,stability,n_seeds_finite,anchor_abs_bias,anchor_needs_B,n_seeds_holding_at_anchor
+coarse,L1,informative,20,true,20,0.04,0.04,0.04,0.05,0.04|0.05,seed-unstable,20,0.032629621930796285,0.04,1
+coarse,L2,lower bound at least 0.5,20,true,20,0.06,0.06,0.05,0.07,0.05|0.06|0.07,seed-unstable,20,0.032629621930796285,0.04,20
+coarse,L3,upper bound at most 0.75,20,true,20,> 0.15,> 0.15,> 0.15,> 0.15,> 0.15,stable,0,0.032629621930796285,0.04,20
+coarse,L6,upper bound at most 0.5,20,true,20,0.04,0.04,0.04,0.05,0.04|0.05,seed-unstable,20,0.032629621930796285,0.04,3
+fine,L1,informative,20,true,20,0.0375,0.0375,0.0350,0.0425,0.0350|0.0375|0.0400|0.0425,seed-unstable,20,0.032629621930796285,0.035,17
+fine,L2,lower bound at least 0.5,20,true,20,0.0525,0.0550,0.0500,> 0.06,0.0500|0.0525|0.0550|0.0575|0.0600|> 0.06,seed-unstable,19,0.032629621930796285,0.035,20
+fine,L3,upper bound at most 0.75,20,true,20,> 0.06,> 0.06,> 0.06,> 0.06,> 0.06,stable,0,0.032629621930796285,0.035,20
+fine,L6,upper bound at most 0.5,20,true,20,0.0375,0.0375,0.0350,0.0450,0.0350|0.0375|0.0400|0.0425|0.0450,seed-unstable,20,0.032629621930796285,0.035,19

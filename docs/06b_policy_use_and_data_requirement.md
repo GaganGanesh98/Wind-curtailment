@@ -31,7 +31,40 @@ built from `artifacts/exp1_known_truth_validation/noise_dial_summary.csv`,
 - H's measured σ and bias are the quality-assured series on the Experiment 3 window, from
   positive-price quarter-hours. Its bias during negative prices is not measured.
 
-## Policy use
+## Verdicts (29 Nov 2026, after the bias-regime analysis)
+
+This table replaces the verdict column of the policy-use table below. It applies the decision rule
+pre-registered in `docs/25_bias_regime_preregistration.md` mechanically
+(`docs/26_bias_regime_results.md`): H's gap at day-ahead prices of 0 to 5 €/MWh is larger than the
+anchor allows, and the intraday price is negative in most of those quarter-hours, so the rule
+selects reading B. The fit then carries a near-zero response at prices ≥ 0, and every claim is
+tested at the current B (the first 0.01 allowance at or above H's measured bias), with day-varying
+cohort shares and bounds taken as the median over 20 bootstrap seeds (`docs/24_audit_fixes.md`).
+
+- **stands**: the reading holds at that B under the selected reading.
+- **fails**: it does not.
+- **conditional on reading**: reserved for the rule's fourth branch (no intraday data), which was
+  not reached; no claim carries it.
+
+A breakdown point is seed-stable only if all 20 seeds give the same grid step. The last column is
+the secondary, data-driven budget from Experiment 4's b̂_H (pre-registered section 7, current
+model, not the selected reading); it does not change the verdict.
+
+<!-- generated:br_verdicts_06b -->
+| claim | pre-registered reading | verdict | B tested at | interval at that B (median over seeds) | breakdown B (range over seeds) | breakdown seed-stable | before docs/26 (pre-registered V2, seed 42) | data-driven B from Experiment 4's b̂_H (secondary, current model) |
+|---|---|---|---|---|---|---|---|---|
+| λ₁ | λ₁ informative (width < 0.25) | **fails** | 0.04 (H anchor absolute bias 0.0326; reading B model) | [0.249, 0.556], 0/20 seeds | 0.00 (0.00 to 0.00) | yes | fails (breakdown 0.04) | fails at 0.26; fails at 0.31 |
+| λ₂ | λ₂ ≥ 0.50 | **fails** | 0.04 (H anchor absolute bias 0.0326; reading B model) | [0.459, 0.910], 0/20 seeds | 0.00 (0.00 to 0.00) | yes | stands (breakdown 0.06) | fails at 0.26; fails at 0.31 |
+| λ₃ | λ₃ ≤ 0.75 | **stands** | 0.04 (H anchor absolute bias 0.0326; reading B model) | [0.000, 0.643], 20/20 seeds | > 0.15 (> 0.15 to > 0.15) | yes | stands (breakdown > 0.15) | holds at 0.26; holds at 0.31 |
+| λ₆ | λ₆ ≤ 0.50 | **fails** | 0.04 (H anchor absolute bias 0.0326; reading B model) | [-1.000, 0.571], 0/20 seeds | 0.01 (0.00 to 0.02) | no (seed-unstable) | fails (breakdown 0.04) | fails at 0.26; fails at 0.31 |
+| λ₄ | no reading | not identifiable | — | — | — | — | not identifiable | — |
+| λ₅ | no reading | not identifiable | — | — | — | — | not identifiable | — |
+| λ₇ | no reading | not identifiable | — | — | — | — | not identifiable | — |
+| post-Feb-2025 cohort | no reading | not identifiable | — | — | — | — | not identifiable | — |
+<!-- /generated -->
+
+## Policy use (ranges and data requirement; verdict column superseded by the table above)
+
 
 <!-- generated:exp3_policy_use -->
 | quantity | policy question | EEG cohort(s) (rule rows) | current range, full window, B = 0 | verdict | data requirement |
@@ -46,7 +79,7 @@ built from `artifacts/exp1_known_truth_validation/noise_dial_summary.csv`,
 | post-Feb-2025 cohort | Do plants under the post-February-2025 rule, which lose support in every negative quarter-hour, switch off? | post_feb2025_qh (R09) | none | not identifiable | No quantity identifies this cohort. It is exactly collinear with out_of_support on the real window (same exposure in every quarter-hour) and enters only λ₄, merged with it, which has no reading. |
 <!-- /generated -->
 
-Verdicts come from each reading's breakdown point against H's measured bias, not from the
+The verdict column of this table is the pre-registered V2 result before docs/26. Verdicts came from each reading's breakdown point against H's measured bias, not from the
 informativeness rule, so a one-sided bound can be robust while the full range is wide (λ₂).
 
 <!-- generated:posthoc_06b_line -->
