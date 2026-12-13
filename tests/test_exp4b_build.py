@@ -162,6 +162,30 @@ def test_assemble_sets_and_target():
     assert hy.a_hat(np.array([y0]), np.array([200.0]), np.array([1000.0]))[0] == pytest.approx(100.0)
 
 
+def test_nan_g_is_never_valid_or_clean():
+    """A NaN quarter-hour of G makes the hour's G NaN; polars ranks NaN above every number, so
+    `g_pos_all` alone would let it through. It must be neither valid nor clean."""
+    panel = pl.DataFrame({"area": ["50Hertz"] * 2, "hour_ms": [0, 1], "berlin_date": ["2025-01-01"] * 2,
+                          "n_qh": [4, 4], "g": [100.0, float("nan")], "f": [1.0, 1.0],
+                          "g_pos_all": [True, True], "price_gt_clean_all": [True, True],
+                          "price_lt0_any": [False, False]})
+    weather = pl.DataFrame({"area": ["50Hertz"] * 2, "hour_ms": [0, 1], "c_mw": [1000.0] * 2,
+                            "p_phys_mw": [200.0] * 2})
+    flags = pl.DataFrame(schema={"area": pl.String, "hour_ms": pl.Int64, "rd_any": pl.Boolean,
+                                 "unit_check_fail": pl.Boolean})
+    d = hy.assemble(panel, weather, flags)
+    assert d["valid"].to_list() == [True, False] and d["clean"].to_list() == [True, False]
+
+
+def test_scores_use_the_same_rows_for_every_model():
+    """A row where one model's estimate is zero, NaN or missing is dropped for every model."""
+    from src.method.learned_potential_v2 import evaluate as ev
+    r = pl.DataFrame({"area": ["50Hertz"] * 4, "hour_ms": [0, 1, 2, 3], "g": [10.0, 10.0, 10.0, 10.0],
+                      "f": [9.0, float("nan"), 9.0, 9.0], "h": [11.0, 11.0, 0.0, 11.0]})
+    preds = {"P0": pl.DataFrame({"area": ["50Hertz"] * 3, "hour_ms": [0, 1, 2], "a_hat_mw": [8.0, 8.0, 8.0]})}
+    assert ev._common(r, ["P0", "F", "H"], preds)["hour_ms"].to_list() == [0]
+
+
 def test_no_fit_before_inputs_complete(tmp_path, monkeypatch):
     monkeypatch.setattr(cfg, "ERA5_DIR", tmp_path)
     with pytest.raises(RuntimeError, match="ERA5 pending"):

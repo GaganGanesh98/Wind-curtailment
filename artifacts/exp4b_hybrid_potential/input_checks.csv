@@ -1,0 +1,7 @@
+span,area,hours,valid,clean,target,clean_and_target,h_missing,f_missing,p_phys_cf_missing,era5_ws100_missing,era5_ws_hub_missing,era5_dir_sin_missing,era5_dir_cos_missing,era5_rho_missing,era5_gust_missing,era5_gust_ratio_missing,era5_shear_missing,era5_t2m_missing,dwd_ws_missing,new_cap_share_missing,hour_utc_missing,month_of_year_missing,p_phys_cf_max,p_phys_cf_min
+evaluation window,50Hertz,8760,8754,6125,621,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.9986454960481189,0.0
+evaluation window,Amprion,8760,8760,7758,621,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.9993438335689503,0.0
+evaluation window,TransnetBW,8760,8760,7556,621,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.9993923369548592,0.0
+history,50Hertz,15335,15334,10978,982,0,15335,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0.9999711868561231,0.0
+history,Amprion,15335,15334,13575,982,0,15335,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0.9999378871617032,0.0
+history,TransnetBW,15335,15333,13761,982,0,15335,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0.9999531829160463,0.0

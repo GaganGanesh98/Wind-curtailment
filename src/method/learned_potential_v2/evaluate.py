@@ -28,8 +28,17 @@ def _with_ahat(rows: pl.DataFrame, model: str, preds: dict) -> pl.DataFrame:
     return rows.join(p, on=["area", "hour_ms"], how="inner")
 
 
+def _common(rows: pl.DataFrame, models: list[str], preds: dict) -> pl.DataFrame:
+    """The rows on which every model has a positive estimate and G is positive: all models,
+    F and H included, are scored on the same hours (docs/24, "F and H on the same hours")."""
+    r = rows.filter(pl.col("g").is_finite() & (pl.col("g") > 0))
+    for m in models:
+        a = _with_ahat(r, m, preds)
+        r = r.join(a.filter(pl.col("ahat").is_finite() & (pl.col("ahat") > 0)).select(["area", "hour_ms"]), on=["area", "hour_ms"], how="semi")
+    return r
+
+
 def row_metrics(r: pl.DataFrame, has_quantiles: bool) -> list[dict]:
-    r = r.filter((pl.col("ahat") > 0) & (pl.col("g") > 0))
     e = np.log(r["g"].to_numpy() / r["ahat"].to_numpy())
     days = r["berlin_date"].to_numpy().astype(str)
     st = _mean_sd(e, days)
@@ -48,10 +57,26 @@ def row_metrics(r: pl.DataFrame, has_quantiles: bool) -> list[dict]:
     return [{**m, "n_hours": st["n_qh"], "n_days": st["n_days"]} for m in out]
 
 
+def _aggregate_hours(rows: pl.DataFrame, hours: pl.Series, models: list[str], preds: dict) -> pl.Series:
+    """Hours in `hours` where every area has a row with G > 0 and every model a non-null
+    estimate in every area, and every model's three-area sum is positive."""
+    r = _common(rows.filter(pl.col("hour_ms").is_in(hours.implode())), [], preds)
+    keep = r.group_by("hour_ms").agg(pl.len().alias("n")).filter(pl.col("n") == len(cfg.AREAS))["hour_ms"]
+    for m in models:
+        a = (_with_ahat(r.filter(pl.col("hour_ms").is_in(keep.implode())), m, preds)
+             .group_by("hour_ms").agg(pl.col("ahat").is_finite().sum().alias("n"), pl.col("ahat").sum().alias("s"))
+             .filter((pl.col("n") == len(cfg.AREAS)) & (pl.col("s") > 0)))
+        keep = a["hour_ms"]
+    return keep
+
+
 def aggregate_metrics(rows: pl.DataFrame, hours: pl.Series, model: str, preds: dict) -> list[dict]:
+    """log(ΣG / ΣÂ) over the three areas, on the hours given (already checked by `_aggregate_hours`)."""
     r = _with_ahat(rows.filter(pl.col("hour_ms").is_in(hours.implode())), model, preds)
-    a = (r.group_by(["hour_ms", "berlin_date"]).agg(pl.col("g").sum(), pl.col("ahat").sum(), pl.len().alias("n"))
-           .filter((pl.col("n") == len(cfg.AREAS)) & (pl.col("ahat") > 0)))
+    a = (r.group_by(["hour_ms", "berlin_date"]).agg(pl.col("g").sum(), pl.col("ahat").sum(),
+                                                     pl.col("ahat").is_finite().sum().alias("n")))
+    if a.filter(pl.col("n") != len(cfg.AREAS)).height:
+        raise ValueError(f"{model}: an aggregate hour lacks an area")
     st = _mean_sd(np.log(a["g"].to_numpy() / a["ahat"].to_numpy()), a["berlin_date"].to_numpy().astype(str))
     return [{"metric": BIAS, "value": st["mean"], "lo": st["mean_ci"][0], "hi": st["mean_ci"][1],
              "n_hours": st["n_qh"], "n_days": st["n_days"]},
@@ -60,16 +85,17 @@ def aggregate_metrics(rows: pl.DataFrame, hours: pl.Series, model: str, preds: d
 
 
 def score(rows: pl.DataFrame, preds: dict) -> pl.DataFrame:
-    """Look-alike scores for every model in `preds` (P0, H1, H2) and the baselines F and H."""
+    """Look-alike scores for every model in `preds` (P0, H1, H2) and the baselines F and H, all
+    on the same rows (per area and pooled) and the same hours (aggregate)."""
     ev = rows.filter((pl.col("berlin_date") >= cfg.EVAL_WINDOW[0]) & (pl.col("berlin_date") <= cfg.EVAL_WINDOW[1]))
-    agg_hours = ev.filter(pl.col("lookalike_aggregate"))["hour_ms"].unique()
+    models = [*preds, "F", "H"]
+    la = _common(ev.filter(pl.col("lookalike")), models, preds)
+    agg_hours = _aggregate_hours(ev, ev.filter(pl.col("lookalike_aggregate"))["hour_ms"].unique(), models, preds)
     out = []
-    for model in [*preds, "F", "H"]:
+    for model in models:
         q = model in preds and QCOLS[0] in preds[model].columns
         for unit in (*cfg.AREAS, "pooled area rows"):
-            r = ev.filter(pl.col("lookalike"))
-            if unit != "pooled area rows":
-                r = r.filter(pl.col("area") == unit)
+            r = la if unit == "pooled area rows" else la.filter(pl.col("area") == unit)
             r = _with_ahat(r, model, preds)
             if r.height:
                 out += [{"model": model, "unit": unit, **m} for m in row_metrics(r, q)]
@@ -109,9 +135,10 @@ def criteria(s: pl.DataFrame, s4: dict | None = None) -> list[dict]:
 
 def s4(rows: pl.DataFrame, preds: dict, model: str) -> dict:
     """σ of log(ΣG / ΣÂ) on all clean hours of the evaluation window (clean in all three areas),
-    for the selected model and for H."""
+    for the selected model and for H, on the same hours."""
     ev = rows.filter((pl.col("berlin_date") >= cfg.EVAL_WINDOW[0]) & (pl.col("berlin_date") <= cfg.EVAL_WINDOW[1]))
     all_clean = (ev.group_by("hour_ms").agg(pl.col("clean").all().alias("c"), pl.len().alias("n"))
                    .filter(pl.col("c") & (pl.col("n") == len(cfg.AREAS)))["hour_ms"])
-    return {"model": next(m["value"] for m in aggregate_metrics(ev, all_clean, model, preds) if m["metric"] == SIGMA),
-            "H": next(m["value"] for m in aggregate_metrics(ev, all_clean, "H", preds) if m["metric"] == SIGMA)}
+    hours = _aggregate_hours(ev, all_clean, [model, "H"], preds)
+    sig = lambda m: next(x["value"] for x in aggregate_metrics(ev, hours, m, preds) if x["metric"] == SIGMA)
+    return {"model": sig(model), "H": sig("H"), "n_hours": int(hours.len())}

@@ -131,7 +131,10 @@ def assemble(panel: pl.DataFrame, weather: pl.DataFrame, flags: pl.DataFrame,
     d = d.with_columns(t.dt.hour().cast(pl.Int32).alias("hour_utc"),
                        pl.col("berlin_date").str.slice(5, 2).cast(pl.Int32).alias("month_of_year"),
                        pl.col("berlin_date").str.slice(0, 7).alias("month"))
-    valid = (pl.col("n_qh") == 4) & pl.col("p_phys_mw").is_not_null() & (pl.col("c_mw") > 0)
+    # G must be finite: a NaN quarter-hour makes the hourly mean NaN, and NaN compares as
+    # larger than every number in polars, so it would otherwise pass `g_pos_all` (found 13 Dec 2026).
+    valid = ((pl.col("n_qh") == 4) & pl.col("p_phys_mw").is_not_null() & (pl.col("c_mw") > 0)
+             & pl.col("g").is_not_null() & pl.col("g").is_finite())
     kc = cfg.KAPPA * pl.col("c_mw")
     return d.with_columns(
         valid.alias("valid"),

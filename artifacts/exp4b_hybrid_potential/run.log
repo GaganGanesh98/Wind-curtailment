@@ -1,0 +1,36 @@
+15:05:13 DWD lag 1 h
+  parsed 56039 measure rows from 2 file(s)
+  header: ['BEGINN_DATUM', 'BEGINN_UHRZEIT', 'ZEITZONE_VON', 'ENDE_DATUM', 'ENDE_UHRZEIT', 'ZEITZONE_BIS', 'GRUND_DER_MASSNAHME', 'RICHTUNG', 'MITTLERE_LEISTUNG_MW', 'MAXIMALE_LEISTUNG_MW', 'GESAMTE_ARBEIT_MWH', 'ANWEISENDER_UENB', 'ANFORDERNDER_UENB', 'BETROFFENE_ANLAGE', 'PRIMAERENERGIEART']
+15:05:14 rows 72285; clean 59753; target 4809
+15:05:46 domain done; look-alike rows 2145, aggregate hours 593
+15:05:52 H1 selected {'num_leaves': 31, 'n_estimators': 800}
+15:06:04 H1 2025-10 trained on 37908 rows
+15:06:16 H1 2025-11 trained on 39727 rows
+15:06:28 H1 2025-12 trained on 41543 rows
+15:06:40 H1 2026-01 trained on 43437 rows
+15:06:53 H1 2026-02 trained on 45399 rows
+15:07:06 H1 2026-03 trained on 47358 rows
+15:07:19 H1 2026-04 trained on 49246 rows
+15:07:31 H1 2026-05 trained on 50779 rows
+15:07:45 H1 2026-06 trained on 52476 rows
+15:07:58 H1 2026-07 trained on 54099 rows
+15:08:12 H1 2026-08 trained on 55782 rows
+15:08:25 H1 2026-09 trained on 57590 rows
+15:08:36 H2 selected {'num_leaves': 31, 'n_estimators': 800}
+15:08:58 H2 2025-10 trained on 37908 rows
+15:09:21 H2 2025-11 trained on 39727 rows
+15:09:45 H2 2025-12 trained on 41543 rows
+15:10:09 H2 2026-01 trained on 43437 rows
+15:10:35 H2 2026-02 trained on 45399 rows
+15:11:02 H2 2026-03 trained on 47358 rows
+15:11:30 H2 2026-04 trained on 49246 rows
+15:11:59 H2 2026-05 trained on 50779 rows
+15:12:30 H2 2026-06 trained on 52476 rows
+15:13:05 H2 2026-07 trained on 54099 rows
+15:13:37 H2 2026-08 trained on 55782 rows
+15:14:11 H2 2026-09 trained on 57590 rows
+15:14:12 {'criterion': 'selected', 'model': 'H1', 'value': 0.023920206024865238, 'lo': -0.0007021011765670704, 'hi': 0.04886531959496165, 'pass': ''}
+15:14:12 {'criterion': 'S1', 'model': 'H1', 'value': 0.17268990152107153, 'lo': 0.22592217528781539, 'hi': None, 'pass': True}
+15:14:12 {'criterion': 'S2', 'model': 'H1', 'value': 0.023920206024865238, 'lo': -0.0007021011765670704, 'hi': 0.04886531959496165, 'pass': False}
+15:14:12 {'criterion': 'S3', 'model': 'H2', 'value': 0.1888025343753508, 'lo': 0.17268990152107153, 'hi': None, 'pass': False}
+15:14:12 {'criterion': 'S4 (descriptive)', 'model': 'H1', 'value': 0.17288464627456113, 'lo': 0.027191334842752136, 'hi': None, 'pass': ''}
