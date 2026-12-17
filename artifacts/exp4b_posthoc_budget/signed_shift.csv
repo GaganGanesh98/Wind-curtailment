@@ -1,0 +1,13 @@
+item,config,b_from,b_to,lo,hi,verdict
+λ₁ informative (width < 0.25),pre-registered (V2),-0.08,-0.01,0.2420687063765402,0.5029545073368671,fails
+λ₂ ≥ 0.50,pre-registered (V2),-0.08,-0.01,0.4860456820183493,0.8586787134735563,fails
+λ₃ ≤ 0.75,pre-registered (V2),-0.08,-0.01,4.200690190750358e-11,0.6202635975068603,holds
+λ₆ ≤ 0.50,pre-registered (V2),-0.08,-0.01,-0.9522942360131184,0.5790909692615526,fails
+λ₁ informative (width < 0.25),selected by docs/26 (reading B),-0.08,-0.01,0.21773796404890727,0.5337575512471076,fails
+λ₂ ≥ 0.50,selected by docs/26 (reading B),-0.08,-0.01,0.4367251010207681,0.9065148432472607,fails
+λ₃ ≤ 0.75,selected by docs/26 (reading B),-0.08,-0.01,5.653977987654675e-12,0.6643280682553587,holds
+λ₆ ≤ 0.50,selected by docs/26 (reading B),-0.08,-0.01,-0.9999999999930727,0.6267004036674784,fails
+"H23 (Hirth 0.25), unweighted",pre-registered (V2),-0.08,-0.01,0.25155239893026304,0.3967230337191458,outside
+"H23 (Hirth 0.25), weighted",pre-registered (V2),-0.08,-0.01,0.23587306631270874,0.3862553998084456,supported
+"H24 (Hirth 0.37), unweighted",pre-registered (V2),-0.08,-0.01,0.31267883338008273,0.4931254729853931,supported
+"H24 (Hirth 0.37), weighted",pre-registered (V2),-0.08,-0.01,0.30487939905649414,0.4992571468422687,supported

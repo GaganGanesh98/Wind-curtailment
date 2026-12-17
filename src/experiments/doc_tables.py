@@ -423,6 +423,18 @@ def _e4bf():
 def _ha():
     from src.experiments import hirth_audit
     return hirth_audit
+
+
+TABLES.update({k: (lambda k=k: _e4bp().TABLES[k]()) for k in (
+    "e4bp_sources", "e4bp_budget", "e4bp_readings", "e4bp_claims", "e4bp_all_sources",
+    "e4bp_monthly", "e4bp_signed")})
+
+
+def _e4bp():
+    from src.experiments import exp4b_posthoc_budget
+    return exp4b_posthoc_budget
+
+
 BLOCK = re.compile(r"(<!-- generated:([a-z0-9_]+) -->\n)(.*?)(<!-- /generated -->)", re.S)
 
 
